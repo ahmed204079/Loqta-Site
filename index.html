@@ -714,6 +714,26 @@
     <!-- Toast Notification -->
     <div id="toastNotification" class="fixed bottom-5 left-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl border border-slate-700"></div>
 
+    <!-- 7. Delete Store Confirmation Modal -->
+    <div id="deleteStoreModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-2xl font-black mb-3">🗑️</div>
+            <h3 class="text-lg font-black text-slate-900 mb-1">تأكيد حذف المحل / المنشأة</h3>
+            <p id="deleteStoreModalDesc" class="text-xs text-slate-600 leading-relaxed mb-5">
+                هل أنت متأكد من حذف هذا المحل نهائياً بكل منتجاته ومعروضاته من دليل لقطة؟ لا يمكن التراجع عن هذا الإجراء.
+            </p>
+            <input type="hidden" id="pendingDeleteStoreId">
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="confirmDeleteStore()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow transition">
+                    نعم، احذف المحل
+                </button>
+                <button type="button" onclick="closeDeleteStoreModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== SCRIPT ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1009,25 +1029,24 @@
         }
 
         function renderAdminLists() {
-            // Generated codes
             const codesList = document.getElementById('generatedCodesList');
-            codesList.innerHTML = state.activationCodes.slice().reverse().map(c => `
+            codesList.innerHTML = state.activationCodes.slice(-5).reverse().map(c => `
                 <div class="flex items-center justify-between bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-white/10">
-                    <span class="font-mono font-bold text-amber-300" dir="ltr">${c.code}</span>
-                    <span class="text-slate-300">${c.price}ج / ${c.days}يوم</span>
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${c.used ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${c.used ? 'مستخدم' : 'جاهز'}</span>
+                    <span class="font-mono font-bold text-amber-300">${c.code}</span>
+                    <span class="text-slate-300">${c.price}ج / ${c.days}ي</span>
+                    <span class="${c.used ? 'text-rose-400' : 'text-emerald-400'} font-bold">${c.used ? 'مستخدم' : 'متاح'}</span>
                 </div>
-            `).join('');
+            `).join('') || '<p class="text-slate-400">لا توجد أكواد مولدة بعد</p>';
 
             // Merchants list
-            const merchList = document.getElementById('adminMerchantsList');
-            merchList.innerHTML = state.merchants.map(m => {
-                const st = state.stores.find(s => s.id === m.storeId);
+            const merchantsList = document.getElementById('adminMerchantsList');
+            merchantsList.innerHTML = state.merchants.map(m => {
+                const store = state.stores.find(s => s.id === m.storeId);
                 return `
                     <div class="flex items-center justify-between bg-slate-900/70 px-2.5 py-2 rounded-lg border border-white/10">
-                        <div>
-                            <p class="font-bold text-white">${st ? st.name : 'منشأة مسجلة'}</p>
-                            <p class="text-[11px] text-slate-300" dir="ltr">${m.mainPhone} | ${m.extraPhone1 || ''}</p>
+                        <div class="truncate max-w-[180px]">
+                            <p class="font-bold text-white truncate">${store ? store.name : m.mainPhone}</p>
+                            <p class="text-[11px] text-cyan-300" dir="ltr">${m.mainPhone}</p>
                         </div>
                         <button onclick="toggleMerchantApproval('${m.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold ${m.approved ? 'bg-emerald-500 text-slate-950' : 'bg-amber-400 text-slate-950'}">
                             ${m.approved ? 'مفعل ✓' : 'تفعيل الآن'}
@@ -1199,6 +1218,9 @@
                             ${canEditThisStore ? `
                                 <button onclick="openEditStoreById('${store.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                                     ✏️ تعديل
+                                </button>
+                                <button onclick="openDeleteStoreModal('${store.id}')" title="حذف المحل" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                                    🗑️ حذف
                                 </button>
                             ` : ''}
                         </div>
@@ -1567,6 +1589,58 @@
         window.openMyStoreEditor = function() {
             if (state.session.role !== 'merchant' || !state.session.storeId) return;
             openEditStoreById(state.session.storeId);
+        };
+
+        window.openDeleteMyStoreModal = function() {
+            if (state.session.role !== 'merchant' || !state.session.storeId) return;
+            openDeleteStoreModal(state.session.storeId);
+        };
+
+        window.openDeleteStoreModal = function(storeId) {
+            const store = state.stores.find(s => s.id === storeId);
+            if (!store) return;
+            const isAllowed = state.session.role === 'designer' || (state.session.role === 'merchant' && state.session.storeId === storeId);
+            if (!isAllowed) {
+                showToast('غير مصرح لك بحذف هذا المحل', 'error');
+                return;
+            }
+            document.getElementById('pendingDeleteStoreId').value = storeId;
+            document.getElementById('deleteStoreModalDesc').textContent = `هل أنت متأكد من حذف "${store.name}" نهائياً بكل منتجاته ومعروضاته من دليل لقطة؟ لا يمكن التراجع عن هذا الإجراء.`;
+            document.getElementById('deleteStoreModal').classList.remove('hidden');
+        };
+
+        window.closeDeleteStoreModal = function() {
+            document.getElementById('pendingDeleteStoreId').value = '';
+            document.getElementById('deleteStoreModal').classList.add('hidden');
+        };
+
+        window.confirmDeleteStore = function() {
+            const storeId = document.getElementById('pendingDeleteStoreId').value;
+            if (!storeId) return;
+            const store = state.stores.find(s => s.id === storeId);
+            if (!store) {
+                closeDeleteStoreModal();
+                return;
+            }
+            const isAllowed = state.session.role === 'designer' || (state.session.role === 'merchant' && state.session.storeId === storeId);
+            if (!isAllowed) {
+                showToast('غير مصرح لك بحذف هذا المحل', 'error');
+                closeDeleteStoreModal();
+                return;
+            }
+
+            state.stores = state.stores.filter(s => s.id !== storeId);
+            state.merchants = state.merchants.filter(m => m.storeId !== storeId);
+            state.cart = state.cart.filter(item => item.storeId !== storeId);
+
+            if (state.session.role === 'merchant' && state.session.storeId === storeId) {
+                state.session = { role: 'guest', name: 'زائر', id: null, phone: '', address: '', storeId: null, points: 0 };
+            }
+
+            saveLocalState(true);
+            closeDeleteStoreModal();
+            renderAll();
+            showToast(`تم حذف "${store.name}" نهائياً من الموقع 🗑️`, 'success');
         };
 
         window.openEditStoreById = function(storeId) {
