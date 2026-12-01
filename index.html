@@ -917,12 +917,24 @@
                 <button id="customerLoginBtn" type="button" class="btn btn-primary" style="width:100%;">دخول كزبون</button>
             </div>
 
-            <!-- دخول / تسجيل صاحب محل -->
-            <div id="merchantAuthBox" class="hidden">
-                <div style="display:flex; gap:8px; margin-bottom:12px;">
-                    <button id="switchMerchantLoginBtn" type="button" class="btn btn-dark btn-sm">تسجيل دخول محل</button>
-                    <button id="switchMerchantRegisterBtn" type="button" class="btn btn-outline btn-sm">تسجيل محل / مطعم جديد</button>
-                </div>
+           <!-- دخول / تسجيل صاحب محل -->
+<div id="merchantAuthBox">
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button id="switchMerchantLoginBtn" type="button" class="btn btn-dark btn-sm">تسجيل دخول محل</button>
+        <button id="switchMerchantRegisterBtn" type="button" class="btn btn-outline btn-sm">تسجيل محل / مطعم جديد</button>
+    </div>
+
+    <!-- فورم تسجيل الدخول -->
+    <div id="merchantLoginForm">
+        <p>هنا حقول تسجيل دخول المحل...</p>
+    </div>
+
+    <!-- فورم تسجيل جديد (مخفي افتراضياً) -->
+    <div id="merchantRegisterForm" class="hidden">
+        <p>هنا حقول تسجيل محل / مطعم جديد...</p>
+    </div>
+</div>
+
 
                 <form id="merchantLoginForm">
                     <div class="form-group">
