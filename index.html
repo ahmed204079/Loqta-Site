@@ -730,7 +730,7 @@
                 </p>
                 <div class="hero-buttons">
                     <button id="heroRegisterStoreBtn" type="button" class="btn btn-gold">🏪 سجل محلك أو مطعمك الآن</button>
-                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن عروضك (من 10 ج)</button>
+                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن عرضك (من 10 ج)</button>
                     <button id="heroDriverApplyBtn" type="button" class="btn btn-success hidden">🛵 تسجيل مندوب دليفري</button>
                 </div>
             </div>
@@ -907,30 +907,38 @@
             <!-- دخول الزبون -->
             <div id="customerAuthBox">
                 <div class="form-group">
-                    <label class="form-label">اسم الزبون</label>
-                    <input id="customerNameInput" type="text" class="form-control" placeholder="مثال: محمود أحمد - قنا">
+                    <label class="form-label">* اسم الزبون</label>
+                    <input id="customerNameInput" type="text" class="form-control" required placeholder="مثال: محمود أحمد - قنا">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">رقم الهاتف (اختياري)</label>
-                    <input id="customerPhoneInput" type="tel" class="form-control" placeholder="010xxxxxxxx">
+                    <label class="form-label">* رقم الهاتف</label>
+                    <input id="customerPhoneInput" type="tel" class="form-control" required placeholder="010xxxxxxxx">
                 </div>
-                <button id="customerLoginBtn" type="button" class="btn btn-primary" style="width:100%;">دخول كزبون</button>
+                <div class="form-group">
+                    <label class="form-label">* العنوان في قنا (للتوصيل السريع وحفظه بحسابك)</label>
+                    <input id="customerAddressInput" type="text" class="form-control" required placeholder="مثال: قنا - شارع 23 يوليو بجوار...">
+                </div>
+                <div class="sub-box" style="margin-bottom:12px; background:#eff6ff; border-color:#bfdbfe;">
+                    <div style="font-size:12px; font-weight:800; color:#1e3a8a;">🌟 برنامج ولاء لقطة قنا:</div>
+                    <div style="font-size:12px; color:#334155;">احصل على <strong>+25 نقطة ترحيب</strong> عند التسجيل و<strong>+1 نقطة لكل 10 جنيهات</strong> في مشترياتك!</div>
+                </div>
+                <button id="customerLoginBtn" type="button" class="btn btn-primary" style="width:100%;">دخول كزبون واستلام نقاط الترحيب</button>
             </div>
 
             <!-- دخول / تسجيل صاحب محل -->
             <div id="merchantAuthBox" class="hidden">
                 <div style="display:flex; gap:8px; margin-bottom:12px;">
-                    <button id="switchMerchantLoginBtn" type="button" class="btn btn-dark btn-sm">تسجيل دخول محل</button>
+                    <button id="switchMerchantLoginBtn" type="button" class="btn btn-primary btn-sm">تسجيل دخول محل</button>
                     <button id="switchMerchantRegisterBtn" type="button" class="btn btn-outline btn-sm">تسجيل محل / مطعم جديد</button>
                 </div>
 
                 <form id="merchantLoginForm">
                     <div class="form-group">
-                        <label class="form-label">رقم هاتف المحل أو البريد الإلكتروني</label>
+                        <label class="form-label">* رقم هاتف المحل أو البريد الإلكتروني</label>
                         <input id="merchantLoginContact" type="text" class="form-control" required placeholder="010xxxxxxxx أو email@example.com">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">كلمة المرور</label>
+                        <label class="form-label">* كلمة المرور</label>
                         <input id="merchantLoginPassword" type="password" class="form-control" required placeholder="••••••••">
                     </div>
                     <button type="submit" class="btn btn-success" style="width:100%;">دخول لوحة المحل</button>
@@ -972,8 +980,8 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">تفاصيل / رسوم التوصيل</label>
-                            <input id="regStoreDeliveryNote" type="text" class="form-control" placeholder="مثال: توصيل داخل قنا من 15 إلى 25 ج">
+                            <label class="form-label">* تفاصيل / رسوم التوصيل</label>
+                            <input id="regStoreDeliveryNote" type="text" class="form-control" required placeholder="مثال: توصيل داخل قنا من 15 إلى 25 ج">
                         </div>
                         <div class="form-group">
                             <label class="form-label">* كلمة مرور حساب المحل</label>
@@ -981,8 +989,8 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">نبذة مختصرة عن المحل أو المنيو</label>
-                        <textarea id="regStoreDesc" rows="2" class="form-control" placeholder="اكتب أبرز ما يميز محلك أو مطعمك..."></textarea>
+                        <label class="form-label">* نبذة مختصرة عن المحل أو المنيو</label>
+                        <textarea id="regStoreDesc" rows="2" class="form-control" required placeholder="اكتب أبرز ما يميز محلك أو مطعمك..."></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary" style="width:100%;">إنشاء حساب المحل وإضافته للدليل</button>
                 </form>
@@ -992,11 +1000,11 @@
             <div id="adminAuthBox" class="hidden">
                 <form id="adminLoginForm">
                     <div class="form-group">
-                        <label class="form-label">البريد الإلكتروني أو رقم هاتف الإدارة</label>
+                        <label class="form-label">* البريد الإلكتروني أو رقم هاتف الإدارة</label>
                         <input id="adminEmailInput" type="text" class="form-control" required value="ahmed.s204079@gmail.com">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">كلمة مرور الإدارة</label>
+                        <label class="form-label">* كلمة مرور الإدارة</label>
                         <input id="adminPasswordInput" type="password" class="form-control" required placeholder="أدخل كلمة مرور مالك الموقع">
                     </div>
                     <button type="submit" class="btn btn-dark" style="width:100%;">دخول لوحة مالك الموقع</button>
@@ -1126,8 +1134,8 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">تعليقك أو رأيك</label>
-                        <textarea id="ratingCommentInput" rows="2" class="form-control" placeholder="اكتب رأيك في الجودة، السعر، المنيو، أو سرعة التوصيل..."></textarea>
+                        <label class="form-label">* تعليقك أو رأيك</label>
+                        <textarea id="ratingCommentInput" rows="2" class="form-control" required placeholder="اكتب رأيك في الجودة، السعر، المنيو، أو سرعة التوصيل..."></textarea>
                     </div>
 
                     <button type="submit" class="btn btn-gold">⭐ إرسال التقييم وإشعار المحل فوراً</button>
@@ -1184,13 +1192,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">تفاصيل / رسوم التوصيل</label>
-                    <input id="editStoreDeliveryNote" type="text" class="form-control" placeholder="مثال: متاح توصيل لكافة مناطق قنا">
+                    <label class="form-label">* تفاصيل / رسوم التوصيل</label>
+                    <input id="editStoreDeliveryNote" type="text" class="form-control" required placeholder="مثال: متاح توصيل لكافة مناطق قنا">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">نبذة عن المحل</label>
-                    <textarea id="editStoreDesc" rows="2" class="form-control"></textarea>
+                    <label class="form-label">* نبذة عن المحل</label>
+                    <textarea id="editStoreDesc" rows="2" class="form-control" required></textarea>
                 </div>
 
                 <!-- إضافة منتج أو أكلة -->
@@ -1247,8 +1255,8 @@
                         <input id="drvPhone" type="tel" class="form-control" required placeholder="010xxxxxxxx">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">رقم هاتف احتياطي / طوارئ</label>
-                        <input id="drvAltPhone" type="tel" class="form-control" placeholder="011xxxxxxxx">
+                        <label class="form-label">* رقم هاتف احتياطي / طوارئ</label>
+                        <input id="drvAltPhone" type="tel" class="form-control" required placeholder="011xxxxxxxx">
                     </div>
                     <div class="form-group">
                         <label class="form-label">* المحل / المطعم التابع له</label>
@@ -1278,23 +1286,23 @@
                     <label class="form-label" style="margin-bottom:8px;">📄 المستندات الرسمية المطلوبة (صورة البطاقة وش وضهر + صورة رخصة المركبة وش وضهر)</label>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="form-label">1️⃣ صورة البطاقة الشخصية (وش)</label>
-                            <input id="docIdFrontInput" type="file" accept="image/*" class="form-control">
+                            <label class="form-label">* 1️⃣ صورة البطاقة الشخصية (وش)</label>
+                            <input id="docIdFrontInput" type="file" accept="image/*" class="form-control" required>
                             <img id="docIdFrontPreview" class="doc-thumb" alt="البطاقة وش">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">2️⃣ صورة البطاقة الشخصية (ضهر)</label>
-                            <input id="docIdBackInput" type="file" accept="image/*" class="form-control">
+                            <label class="form-label">* 2️⃣ صورة البطاقة الشخصية (ضهر)</label>
+                            <input id="docIdBackInput" type="file" accept="image/*" class="form-control" required>
                             <img id="docIdBackPreview" class="doc-thumb" alt="البطاقة ضهر">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">3️⃣ صورة رخصة المركبة (وش)</label>
-                            <input id="docLicFrontInput" type="file" accept="image/*" class="form-control">
+                            <label class="form-label">* 3️⃣ صورة رخصة المركبة (وش)</label>
+                            <input id="docLicFrontInput" type="file" accept="image/*" class="form-control" required>
                             <img id="docLicFrontPreview" class="doc-thumb" alt="الرخصة وش">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">4️⃣ صورة رخصة المركبة (ضهر)</label>
-                            <input id="docLicBackInput" type="file" accept="image/*" class="form-control">
+                            <label class="form-label">* 4️⃣ صورة رخصة المركبة (ضهر)</label>
+                            <input id="docLicBackInput" type="file" accept="image/*" class="form-control" required>
                             <img id="docLicBackPreview" class="doc-thumb" alt="الرخصة ضهر">
                         </div>
                     </div>
@@ -1334,8 +1342,8 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">كود التفعيل (اختياري للإدارة / مطلوب للتجار)</label>
-                        <input id="adPromoCodeInput" type="text" class="form-control" placeholder="مثال: LOQTA-100VIP">
+                        <label class="form-label">* كود التفعيل أو رقم هاتف التواصل</label>
+                        <input id="adPromoCodeInput" type="text" class="form-control" required placeholder="مثال: LOQTA-100VIP أو 010xxxxxxxx">
                     </div>
                 </div>
                 <div class="form-group">
@@ -1364,8 +1372,12 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">* عنوان التوصيل في قنا</label>
-                    <input id="cartAddressInput" type="text" class="form-control" placeholder="مثال: قنا - شارع الجمهورية بجوار...">
+                    <label class="form-label">* رقم هاتف التواصل</label>
+                    <input id="cartPhoneInput" type="tel" class="form-control" required placeholder="010xxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">* العنوان في قنا</label>
+                    <input id="cartAddressInput" type="text" class="form-control" required placeholder="مثال: قنا - شارع الجمهورية بجوار...">
                 </div>
                 <div style="display:flex; align-items:center; justify-content:space-between; font-weight:900; font-size:16px; margin-bottom:12px;">
                     <span>الإجمالي:</span>
@@ -1558,6 +1570,9 @@
             searchQuery: "",
             currentRole: "guest", // guest | customer | merchant | admin
             currentUserName: "",
+            currentUserPhone: "",
+            currentUserAddress: "",
+            loyaltyPoints: 0,
             currentMerchantId: null,
             activeDetailStoreId: null,
             editingStoreId: null,
@@ -1855,7 +1870,7 @@
                     renderMerchantPanel(store);
                 }
             } else if (state.currentRole === "customer") {
-                sessionBadge.textContent = `🛍️ زبون: ${state.currentUserName || "أهلاً بك"}`;
+                sessionBadge.textContent = `🛍️ ${state.currentUserName || "زبون"} • 🌟 ${state.loyaltyPoints} نقطة ولاء`;
             } else {
                 sessionBadge.textContent = "";
             }
@@ -2404,27 +2419,52 @@
 
             document.getElementById("heroRegisterStoreBtn").addEventListener("click", () => {
                 openAuthTab("merchant");
-                document.getElementById("merchantLoginForm").classList.add("hidden");
-                document.getElementById("merchantRegisterForm").classList.remove("hidden");
+                setMerchantSubTab("register");
             });
 
-            document.getElementById("switchMerchantLoginBtn").addEventListener("click", () => {
-                document.getElementById("merchantRegisterForm").classList.add("hidden");
-                document.getElementById("merchantLoginForm").classList.remove("hidden");
-            });
+            function setMerchantSubTab(mode) {
+                const loginForm = document.getElementById("merchantLoginForm");
+                const regForm = document.getElementById("merchantRegisterForm");
+                const loginBtn = document.getElementById("switchMerchantLoginBtn");
+                const regBtn = document.getElementById("switchMerchantRegisterBtn");
 
-            document.getElementById("switchMerchantRegisterBtn").addEventListener("click", () => {
-                document.getElementById("merchantLoginForm").classList.add("hidden");
-                document.getElementById("merchantRegisterForm").classList.remove("hidden");
-            });
+                if (mode === "register") {
+                    loginForm.classList.add("hidden");
+                    regForm.classList.remove("hidden");
+                    regBtn.className = "btn btn-primary btn-sm";
+                    loginBtn.className = "btn btn-outline btn-sm";
+                } else {
+                    regForm.classList.add("hidden");
+                    loginForm.classList.remove("hidden");
+                    loginBtn.className = "btn btn-primary btn-sm";
+                    regBtn.className = "btn btn-outline btn-sm";
+                }
+            }
+
+            document.getElementById("switchMerchantLoginBtn").addEventListener("click", () => setMerchantSubTab("login"));
+            document.getElementById("switchMerchantRegisterBtn").addEventListener("click", () => setMerchantSubTab("register"));
 
             document.getElementById("customerLoginBtn").addEventListener("click", () => {
-                const name = document.getElementById("customerNameInput").value.trim() || "زبون لقطة قنا";
+                const name = document.getElementById("customerNameInput").value.trim();
+                const phone = document.getElementById("customerPhoneInput").value.trim();
+                const addr = document.getElementById("customerAddressInput").value.trim();
+                if (!name || !phone || !addr) {
+                    showToast("يرجى إدخال الاسم ورقم الهاتف والعنوان بالكامل");
+                    return;
+                }
+                const isFirstCustomerBonus = state.currentRole !== "customer" && state.loyaltyPoints === 0;
                 state.currentRole = "customer";
                 state.currentUserName = name;
+                state.currentUserPhone = phone;
+                state.currentUserAddress = addr;
+                document.getElementById("cartPhoneInput").value = phone;
+                document.getElementById("cartAddressInput").value = addr;
+                if (isFirstCustomerBonus) {
+                    state.loyaltyPoints += 25;
+                }
                 document.getElementById("authModal").classList.add("hidden");
                 renderCountersAndSession();
-                showToast(`أهلاً بك يا ${name}`);
+                showToast(`أهلاً بك يا ${name}! رصيدك الآن ${state.loyaltyPoints} نقطة ولاء وهاتفك وعنوانك محفوظان.`);
             });
 
             document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
@@ -2790,8 +2830,8 @@
                 const plateNumber = document.getElementById("drvPlateNumber").value.trim();
                 const address = document.getElementById("drvAddress").value.trim();
 
-                if (!fullName || !nationalId || !phone || !plateNumber || !address) {
-                    showToast("يرجى استكمال كافة الحقول الأساسية للمندوب");
+                if (!fullName || !nationalId || !phone || !altPhone || !plateNumber || !address) {
+                    showToast("يرجى استكمال كافة الحقول الأساسية وأرقام الهواتف والعنوان");
                     return;
                 }
 
@@ -2850,6 +2890,12 @@
 
             // سلة المشتريات
             document.getElementById("openCartBtn").addEventListener("click", () => {
+                if (state.currentUserPhone && !document.getElementById("cartPhoneInput").value.trim()) {
+                    document.getElementById("cartPhoneInput").value = state.currentUserPhone;
+                }
+                if (state.currentUserAddress && !document.getElementById("cartAddressInput").value.trim()) {
+                    document.getElementById("cartAddressInput").value = state.currentUserAddress;
+                }
                 renderCartModal();
                 document.getElementById("cartModal").classList.remove("hidden");
             });
@@ -2859,12 +2905,23 @@
                     showToast("السلة فارغة حالياً");
                     return;
                 }
-                const addr = document.getElementById("cartAddressInput").value.trim();
+                const phone = document.getElementById("cartPhoneInput").value.trim() || state.currentUserPhone;
+                const addr = document.getElementById("cartAddressInput").value.trim() || state.currentUserAddress;
                 const fulfillment = document.getElementById("cartFulfillmentSelect").value;
-                if (!addr && fulfillment.includes("دليفري")) {
-                    showToast("يرجى كتابة عنوان التوصيل في قنا");
+                if (!phone) {
+                    showToast("يرجى إدخال رقم هاتف التواصل");
                     return;
                 }
+                if (!addr) {
+                    showToast("يرجى إدخال العنوان في قنا");
+                    return;
+                }
+
+                const orderTotal = state.cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
+                const earnedPoints = Math.max(5, Math.floor(orderTotal / 10));
+                state.loyaltyPoints += earnedPoints;
+                state.currentUserPhone = phone;
+                state.currentUserAddress = addr;
 
                 state.cart.forEach((item) => {
                     const st = state.stores.find((s) => s.id === item.storeId);
@@ -2872,7 +2929,7 @@
                         st.notifications = Array.isArray(st.notifications) ? st.notifications : [];
                         st.notifications.unshift({
                             id: "ord-" + Date.now(),
-                            message: `🛒 طلب جديد (${item.qty} × ${item.name}) — ${fulfillment}${addr ? " إلى: " + addr : ""}`,
+                            message: `🛒 طلب جديد (${item.qty} × ${item.name}) — ${fulfillment} • 📞 ${phone} • العنوان: ${addr}`,
                             time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
                             read: false
                         });
@@ -2880,11 +2937,12 @@
                 });
 
                 state.cart = [];
-                document.getElementById("cartAddressInput").value = "";
+                document.getElementById("cartPhoneInput").value = state.currentUserPhone || "";
+                document.getElementById("cartAddressInput").value = state.currentUserAddress || "";
                 document.getElementById("cartModal").classList.add("hidden");
                 await syncToCloud();
                 renderAll();
-                showToast("تم إرسال طلبك وإشعار المحل بنجاح!");
+                showToast(`تم إرسال طلبك بنجاح وحصلت على +${earnedPoints} نقطة ولاء (الإجمالي: ${state.loyaltyPoints} نقطة)!`);
             });
         }
 
@@ -2913,7 +2971,8 @@
                     </div>
                 `;
             }).join("");
-            totalEl.textContent = `${total} ج`;
+            const expectedPoints = Math.max(5, Math.floor(total / 10));
+            totalEl.textContent = `${total} ج (+${expectedPoints} نقطة ولاء)`;
         }
 
         window.__removeCartItem = function (idx) {
