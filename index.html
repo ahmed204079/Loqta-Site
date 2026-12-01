@@ -176,6 +176,9 @@
                 <button onclick="openCreateAdModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2.5 rounded-xl text-xs font-extrabold shadow transition">
                     📢 إنشاء إعلان مبوب
                 </button>
+                <button onclick="openDeleteMyStoreModal()" class="bg-rose-600 hover:bg-rose-500 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold shadow transition">
+                    🗑️ حذف محلي
+                </button>
                 <button onclick="logoutSession()" class="bg-emerald-800 hover:bg-emerald-700 text-white px-3 py-2.5 rounded-xl text-xs font-bold transition">
                     خروج
                 </button>
@@ -210,22 +213,57 @@
                     اكتشف أفضل محلات قنا وعروضها الحصرية في مكان واحد!
                 </h2>
                 <p id="heroDesc" class="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">
-                    تصفح المطاعم، الملابس، الكافيهات، والأجهزة الكهربائية في قنا. قارن الأسعار قبل وبعد الخصم، واطلب مباشرة مع الدفع عند الاستلام أو المحافظ الإلكترونية والفيزا.
+                    تصفح المطاعم، الملابس، الكافيهات، والأجهزة الكهربائية في قنا. قارن الأسعار قبل وبعد الخصم، واطلب مباشرة مع خدمة التوصيل دليفري والدفع عند الاستلام أو المحافظ الإلكترونية.
                 </p>
                 <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
                     <button onclick="openAuthModal('merchant')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg transition">
                         🏪 سجل محلك الآن مجاناً
                     </button>
                     <button onclick="openCreateAdModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition">
-                        📢 أعلن عن منتجاتك هنا بداً (من 10ج)
+                        📢 أعلن عن عرضك (من 10ج)
                     </button>
+                </div>
+
+                <!-- Live Counters Bar (Visitors & Store Owners) -->
+                <div class="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-xl mx-auto lg:mx-0">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 text-right">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] text-cyan-200 font-bold">زوار المنصة</span>
+                            <span class="text-base">👥</span>
+                        </div>
+                        <p id="visitorsCounterValue" class="text-xl sm:text-2xl font-black text-white tracking-tight">1,240</p>
+                        <p class="text-[10px] text-slate-300">زيارة من أهالي قنا</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 text-right">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] text-amber-200 font-bold">أصحاب المحلات</span>
+                            <span class="text-base">🏪</span>
+                        </div>
+                        <p id="merchantsCounterValue" class="text-xl sm:text-2xl font-black text-amber-300 tracking-tight">4</p>
+                        <p class="text-[10px] text-slate-300">منشأة وتاجر مسجل</p>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 text-right">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] text-emerald-200 font-bold">خدمة الدليفري</span>
+                            <span class="text-base">🛵</span>
+                        </div>
+                        <p id="deliveryStoresCounterValue" class="text-xl sm:text-2xl font-black text-emerald-300 tracking-tight">3</p>
+                        <p class="text-[10px] text-slate-300">محل يدعم التوصيل</p>
+                    </div>
                 </div>
             </div>
 
             <!-- Payment & Trust Badges Card -->
             <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 w-full lg:w-80">
-                <p class="text-xs font-bold text-amber-300 mb-3">💳 وسائل دفع مرنة وآمنة لأهل قنا:</p>
+                <p class="text-xs font-bold text-amber-300 mb-3">💳 وسائل دفع وتوصيل مرنة لأهل قنا:</p>
                 <div class="space-y-2.5 text-xs">
+                    <div class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl">
+                        <span class="text-lg">🛵</span>
+                        <div>
+                            <p class="font-bold text-white">توصيل دليفري سريع</p>
+                            <p class="text-slate-300 text-[11px]">توصيل لباب البيت داخل قنا ومراكزها</p>
+                        </div>
+                    </div>
                     <div class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl">
                         <span class="text-lg">💵</span>
                         <div>
@@ -286,9 +324,14 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
                     <h3 id="storesSectionTitle" class="text-lg sm:text-xl font-black text-slate-900">🏪 المحلات والمنشآت المسجلة (الأقسام الفرعية)</h3>
-                    <p class="text-xs text-slate-500">تشمل بيانات المنشأة، سنة التأسيس، العنوان في قنا، والمنتجات بالأسعار قبل وبعد الخصم</p>
+                    <p class="text-xs text-slate-500">تشمل بيانات المنشأة، سنة التأسيس، العنوان في قنا، إمكانية التوصيل دليفري، والمنتجات بالأسعار قبل وبعد الخصم</p>
                 </div>
-                <span id="storesCountBadge" class="text-xs font-bold bg-slate-200 text-slate-700 px-3 py-1 rounded-full">0 محل</span>
+                <div class="flex items-center gap-2">
+                    <button id="deliveryOnlyFilterBtn" onclick="toggleDeliveryFilter()" class="text-xs font-bold px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 hover:border-emerald-500 transition">
+                        🛵 محلات الدليفري فقط
+                    </button>
+                    <span id="storesCountBadge" class="text-xs font-bold bg-slate-200 text-slate-700 px-3 py-1 rounded-full">0 محل</span>
+                </div>
             </div>
             <div id="storesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
@@ -299,7 +342,9 @@
     <footer class="bg-slate-900 text-slate-400 text-xs py-6 px-4 mt-12 border-t border-slate-800">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
             <p class="font-bold text-slate-200">لقطة Loqta © 2026 — دليل المتاجر والعروض والإعلانات لأهالي محافظة قنا</p>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+                <span>🛵 توصيل دليفري</span>
+                <span>•</span>
                 <span>💵 الدفع عند الاستلام</span>
                 <span>•</span>
                 <span>📱 المحافظ الإلكترونية</span>
@@ -313,7 +358,7 @@
 
     <!-- 1. Unified Authentication Modal (Customer / Merchant / Site Owner) -->
     <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in my-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                 <div>
                     <h3 class="text-lg font-black text-slate-900">بوابة الدخول والحسابات — لقطة Loqta</h3>
@@ -407,15 +452,28 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المنشأة بالتفصيل في قنا *</label>
                         <input type="text" id="merchAddressInput" placeholder="مثال: قنا - ميدان الساعة - بجوار..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">مواعيد العمل *</label>
+                            <select id="merchWorkingHoursSelect" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs outline-none bg-white">
+                                <option value="مفتوح دائماً (24 ساعة)">🕒 مفتوح دائماً (24 ساعة)</option>
+                                <option value="صباحي ومسائي (9 ص - 12 ص)" selected>☀️🌙 صباحي ومسائي (9 ص - 12 ص)</option>
+                                <option value="فترة صباحية فقط (9 ص - 5 م)">☀️ فترة صباحية فقط (9 ص - 5 م)</option>
+                                <option value="فترة مسائية فقط (4 م - 2 ص)">🌙 فترة مسائية فقط (4 م - 2 ص)</option>
+                                <option value="طوال أيام الأسبوع (10 ص - 11 م)">📅 طوال أيام الأسبوع (10 ص - 11 م)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">خدمة التوصيل (دليفري) *</label>
+                            <select id="merchDeliverySelect" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs outline-none bg-white font-bold">
+                                <option value="yes">🛵 يوجد توصيل دليفري</option>
+                                <option value="no">🏪 استلام من المحل فقط</option>
+                            </select>
+                        </div>
+                    </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">مواعيد العمل *</label>
-                        <select id="merchWorkingHoursSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none bg-white">
-                            <option value="مفتوح دائماً (24 ساعة)">🕒 مفتوح دائماً (24 ساعة)</option>
-                            <option value="صباحي ومسائي (9 ص - 12 ص)" selected>☀️🌙 صباحي ومسائي (9 ص - 12 ص)</option>
-                            <option value="فترة صباحية فقط (9 ص - 5 م)">☀️ فترة صباحية فقط (9 ص - 5 م)</option>
-                            <option value="فترة مسائية فقط (4 م - 2 ص)">🌙 فترة مسائية فقط (4 م - 2 ص)</option>
-                            <option value="طوال أيام الأسبوع (10 ص - 11 م)">📅 طوال أيام الأسبوع (10 ص - 11 م)</option>
-                        </select>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل التوصيل (اختياري)</label>
+                        <input type="text" id="merchDeliveryInfoInput" placeholder="مثال: توصيل مجاني داخل قنا أو 15 ج للمراكز" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none">
                     </div>
                 </div>
 
@@ -450,7 +508,7 @@
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                 <div>
                     <h3 id="storeEditorModalTitle" class="text-lg font-black text-slate-900">✏️ إدارة بيانات المحل والمنتجات</h3>
-                    <p class="text-xs text-slate-500">أضف أو عدّل بيانات محلك والمنتجات المعروضة والكمية المتاحة</p>
+                    <p class="text-xs text-slate-500">أضف أو عدّل بيانات محلك والمنتجات المعروضة وإمكانية التوصيل دليفري</p>
                 </div>
                 <button type="button" onclick="closeStoreEditorModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
             </div>
@@ -497,6 +555,20 @@
                             <option value="فترة مسائية فقط (4 م - 2 ص)">🌙 فترة مسائية فقط (4 م - 2 ص)</option>
                             <option value="طوال أيام الأسبوع (10 ص - 11 م)">📅 طوال أيام الأسبوع (10 ص - 11 م)</option>
                         </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">إمكانية التوصيل دليفري *</label>
+                        <select id="storeDeliveryField" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none bg-white font-bold">
+                            <option value="yes">🛵 يوجد توصيل دليفري</option>
+                            <option value="no">🏪 استلام من المحل فقط</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل / رسوم الدليفري</label>
+                        <input type="text" id="storeDeliveryInfoField" placeholder="مثال: توصيل سريع داخل قنا بـ 15 ج" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">نبذة عن المنشأة</label>
@@ -640,10 +712,12 @@
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <span id="detailStoreCategoryBadge" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full"></span>
                         <span id="detailStoreFoundedBadge" class="text-xs font-bold bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-full"></span>
+                        <span id="detailStoreDeliveryBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
                     </div>
                     <h3 id="detailStoreName" class="text-xl font-black text-slate-900"></h3>
                     <p id="detailStoreAddress" class="text-xs text-slate-600 mt-1"></p>
                     <p id="detailStoreHours" class="text-xs text-indigo-700 font-bold mt-1"></p>
+                    <p id="detailStoreDeliveryInfo" class="text-xs text-teal-700 font-bold mt-1"></p>
                     <p id="detailStorePhones" class="text-xs text-emerald-700 font-bold mt-1"></p>
                 </div>
                 <button onclick="closeStoreDetailsModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
@@ -660,7 +734,7 @@
             <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h3 class="text-lg font-black text-slate-900">🛒 سلة المشتريات</h3>
-                    <p class="text-xs text-slate-500">راجع طلباتك واختر وسيلة الدفع المناسبة</p>
+                    <p class="text-xs text-slate-500">راجع طلباتك واختر طريقة الاستلام أو التوصيل دليفري</p>
                 </div>
                 <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold">✕</button>
             </div>
@@ -685,9 +759,24 @@
                     </div>
                 </div>
 
+                <!-- Delivery vs Pickup Option -->
+                <div class="space-y-1.5 pt-2 border-t border-slate-200">
+                    <p class="text-xs font-extrabold text-slate-800">🛵 طريقة استلام الطلب:</p>
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
+                        <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-emerald-200 bg-white cursor-pointer">
+                            <input type="radio" name="checkoutDeliveryMode" value="delivery" checked>
+                            <span>🛵 توصيل دليفري للمنزل</span>
+                        </label>
+                        <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-slate-200 bg-white cursor-pointer">
+                            <input type="radio" name="checkoutDeliveryMode" value="pickup">
+                            <span>🏪 استلام من المحل</span>
+                        </label>
+                    </div>
+                </div>
+
                 <!-- Customer / Guest Delivery Details -->
-                <div class="space-y-2 pt-2 border-t border-slate-200">
-                    <p class="text-xs font-extrabold text-slate-800">📍 بيانات التوصيل (مطلوبة للزائر والعميل):</p>
+                <div class="space-y-2 pt-1">
+                    <p class="text-xs font-extrabold text-slate-800">📍 بيانات العميل والتوصيل:</p>
                     <input type="text" id="checkoutNameInput" placeholder="الاسم ثلاثي *" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none">
                     <input type="tel" id="checkoutPhoneInput" placeholder="رقم الهاتف للتواصل *" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none" dir="ltr">
                     <input type="text" id="checkoutAddressInput" placeholder="العنوان بالتفصيل في قنا *" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none">
@@ -848,10 +937,13 @@
             password: 'Asd3211087#'
         };
 
-        const STORAGE_KEY = 'loqta_qena_state_v3';
+        const STORAGE_KEY = 'loqta_qena_state_v4';
+        const VISITOR_SESSION_FLAG = 'loqta_qena_visit_counted';
 
         let state = {
             lang: 'ar',
+            visitorsCount: 1240,
+            filterDeliveryOnly: false,
             session: { role: 'guest', name: 'زائر', id: null, phone: '', address: '', storeId: null, points: 0 },
             activeCategory: 'all',
             searchQuery: '',
@@ -882,6 +974,8 @@
                     foundedYear: 2012,
                     address: 'قنا - كورنيش النيل بجوار نادي التجديف',
                     workingHours: 'صباحي ومسائي (9 ص - 12 ص)',
+                    hasDelivery: true,
+                    deliveryInfo: 'توصيل دليفري سريع داخل مدينة قنا بـ 15 ج',
                     walletPhone: '01001234567',
                     extraPhones: '01112345678 / 01212345678',
                     description: 'أشهى المشويات والطواجن الصعيدية الأصيلة في قلب مدينة قنا مع خدمة التوصيل السريع.',
@@ -898,6 +992,8 @@
                     foundedYear: 2017,
                     address: 'قنا - شارع 23 يوليو أمام بنك مصر',
                     workingHours: 'طوال أيام الأسبوع (10 ص - 11 م)',
+                    hasDelivery: true,
+                    deliveryInfo: 'توصيل لجميع مراكز محافظة قنا خلال 24 ساعة',
                     walletPhone: '01010009306',
                     extraPhones: '01099887766',
                     description: 'تشكيلة راقية من الملابس الرجالي والشبابي بأجود الخامات وأفضل الأسعار لأهالي قنا.',
@@ -914,6 +1010,8 @@
                     foundedYear: 2020,
                     address: 'قنا - ميدان الساعة - الدور الثاني',
                     workingHours: 'مفتوح دائماً (24 ساعة)',
+                    hasDelivery: true,
+                    deliveryInfo: 'دليفري للمشروبات والوافل في محيط وسط البلد',
                     walletPhone: '01010009306',
                     extraPhones: '01554433221',
                     description: 'جلسات عائلية وشبابية هادئة مع أجود أنواع القهوة والمشروبات الطازجة والحلويات.',
@@ -929,6 +1027,8 @@
                     foundedYear: 2008,
                     address: 'قنا - شارع الجميل بجوار محطة القطار',
                     workingHours: 'فترة صباحية فقط (9 ص - 5 م)',
+                    hasDelivery: false,
+                    deliveryInfo: 'المعاينة والاستلام من مقر المعرض بشارع الجميل',
                     walletPhone: '01010009306',
                     extraPhones: '01022334455',
                     description: 'وكيل معتمد لكبرى ماركات الأجهزة المنزلية والكهربائية وتجهيز العرائس في قنا.',
@@ -1018,6 +1118,8 @@
                     if (statusText) statusText.textContent = 'متصل بسحابة Firebase الفورية (مزامنة حية لأهل قنا)';
 
                     const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'loqta_directory', 'main_state');
+                    let initialVisitSynced = false;
+
                     onSnapshot(sharedDocRef, (snap) => {
                         if (snap.exists()) {
                             const cloudData = snap.data();
@@ -1026,10 +1128,25 @@
                             if (cloudData.ads) state.ads = cloudData.ads;
                             if (cloudData.merchants) state.merchants = cloudData.merchants;
                             if (cloudData.activationCodes) state.activationCodes = cloudData.activationCodes;
+                            if (typeof cloudData.visitorsCount === 'number') {
+                                state.visitorsCount = Math.max(state.visitorsCount, cloudData.visitorsCount);
+                            }
+
+                            // تسجيل زيارة جديدة مرة واحدة لكل جلسة متصفح
+                            if (!initialVisitSynced && !sessionStorage.getItem(VISITOR_SESSION_FLAG)) {
+                                initialVisitSynced = true;
+                                sessionStorage.setItem(VISITOR_SESSION_FLAG, '1');
+                                state.visitorsCount += 1;
+                                syncToCloud();
+                            }
+
                             saveLocalState(false);
                             renderAll();
                         } else {
-                            // رفع البيانات الأولية للسحابة عند أول تشغيل للمشروع
+                            if (!sessionStorage.getItem(VISITOR_SESSION_FLAG)) {
+                                sessionStorage.setItem(VISITOR_SESSION_FLAG, '1');
+                                state.visitorsCount += 1;
+                            }
                             syncToCloud();
                         }
                     }, (err) => console.warn('Snapshot listener notice:', err));
@@ -1049,6 +1166,7 @@
                     ads: state.ads,
                     merchants: state.merchants,
                     activationCodes: state.activationCodes,
+                    visitorsCount: state.visitorsCount,
                     updatedAt: Date.now()
                 }, { merge: true });
             } catch (err) {
@@ -1065,6 +1183,9 @@
                     if (!state.session || !state.session.role) {
                         state.session = { role: 'guest', name: 'زائر', id: null, phone: '', address: '', storeId: null, points: 0 };
                     }
+                }
+                if (!sessionStorage.getItem(VISITOR_SESSION_FLAG)) {
+                    state.visitorsCount = (state.visitorsCount || 1240) + 1;
                 }
             } catch (e) {
                 console.warn('Error loading state:', e);
@@ -1108,6 +1229,26 @@
             renderAll();
             showToast(state.lang === 'ar' ? 'تم التبديل إلى اللغة العربية' : 'Switched to English');
         };
+
+        // Render Live Counters (Visitors & Store Owners & Delivery Stores)
+        function renderStatsCounters() {
+            const visitorsEl = document.getElementById('visitorsCounterValue');
+            const merchantsEl = document.getElementById('merchantsCounterValue');
+            const deliveryEl = document.getElementById('deliveryStoresCounterValue');
+
+            if (visitorsEl) {
+                visitorsEl.textContent = (state.visitorsCount || 1240).toLocaleString('en-US');
+            }
+            if (merchantsEl) {
+                // إجمالي أصحاب المحلات والمنشآت المسجلة
+                const totalMerchantsOrStores = Math.max(state.stores.length, state.merchants.length);
+                merchantsEl.textContent = totalMerchantsOrStores.toLocaleString('en-US');
+            }
+            if (deliveryEl) {
+                const deliveryStoresCount = state.stores.filter(s => s.hasDelivery !== false).length;
+                deliveryEl.textContent = deliveryStoresCount.toLocaleString('en-US');
+            }
+        }
 
         // Render Functions
         function renderRoleUI() {
@@ -1247,6 +1388,17 @@
             }).join('');
         }
 
+        window.toggleDeliveryFilter = function() {
+            state.filterDeliveryOnly = !state.filterDeliveryOnly;
+            const btn = document.getElementById('deliveryOnlyFilterBtn');
+            if (btn) {
+                btn.className = state.filterDeliveryOnly
+                    ? 'text-xs font-extrabold px-3 py-1.5 rounded-full border border-emerald-600 bg-emerald-600 text-white shadow-sm transition'
+                    : 'text-xs font-bold px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 hover:border-emerald-500 transition';
+            }
+            renderStores();
+        };
+
         function renderStores() {
             const grid = document.getElementById('storesGrid');
             const q = state.searchQuery.trim().toLowerCase();
@@ -1254,6 +1406,7 @@
             const filtered = state.stores.filter(store => {
                 const matchesCat = state.activeCategory === 'all' || store.categoryId === state.activeCategory;
                 if (!matchesCat) return false;
+                if (state.filterDeliveryOnly && store.hasDelivery === false) return false;
                 if (!q) return true;
                 const inStore = store.name.toLowerCase().includes(q) || store.address.toLowerCase().includes(q) || (store.description && store.description.toLowerCase().includes(q));
                 const inProducts = (store.products || []).some(p => p.name.toLowerCase().includes(q));
@@ -1277,6 +1430,7 @@
                 const age = Math.max(1, currentYear - (store.foundedYear || currentYear));
                 const canEditThisStore = state.session.role === 'designer' || (state.session.role === 'merchant' && state.session.storeId === store.id);
                 const previewProducts = (store.products || []).slice(0, 2);
+                const hasDelivery = store.hasDelivery !== false;
 
                 return `
                     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition overflow-hidden flex flex-col justify-between">
@@ -1284,9 +1438,14 @@
                             <!-- Header -->
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <div>
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full mb-1.5">
-                                        ${cat ? `${cat.icon} ${cat.name}` : '🏪 منشأة'}
-                                    </span>
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">
+                                            ${cat ? `${cat.icon} ${cat.name}` : '🏪 منشأة'}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${hasDelivery ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                            ${hasDelivery ? '🛵 دليفري متاح' : '🏪 استلام فقط'}
+                                        </span>
+                                    </div>
                                     <h4 class="text-lg font-black text-slate-900">${store.name}</h4>
                                 </div>
                                 <span class="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-xl shrink-0">
@@ -1294,10 +1453,11 @@
                                 </span>
                             </div>
 
-                            <!-- Address & Phones -->
+                            <!-- Address, Hours, Delivery & Phones -->
                             <div class="space-y-1 text-xs text-slate-600 mb-3 bg-slate-50 p-3 rounded-2xl">
                                 <p>📍 <strong>العنوان:</strong> ${store.address}</p>
                                 <p>🕒 <strong>مواعيد العمل:</strong> <span class="font-bold text-indigo-700">${store.workingHours || 'صباحي ومسائي (9 ص - 12 ص)'}</span></p>
+                                <p>🛵 <strong>التوصيل:</strong> <span class="font-bold ${hasDelivery ? 'text-emerald-700' : 'text-slate-600'}">${hasDelivery ? (store.deliveryInfo || 'متاح التوصيل دليفري داخل قنا') : 'استلام من مقر المحل فقط'}</span></p>
                                 <p>📱 <strong>محفظة/إنستاباي:</strong> <span dir="ltr" class="font-bold text-slate-800">${store.walletPhone || '-'}</span></p>
                                 ${store.extraPhones ? `<p>☎️ <strong>أرقام إضافية:</strong> <span dir="ltr">${store.extraPhones}</span></p>` : ''}
                             </div>
@@ -1410,6 +1570,7 @@
         }
 
         function renderAll() {
+            renderStatsCounters();
             renderRoleUI();
             renderClassifiedAds();
             renderCategories();
@@ -1538,6 +1699,8 @@
                 const extra2 = document.getElementById('merchExtraPhone2Input').value.trim();
                 const address = document.getElementById('merchAddressInput').value.trim();
                 const workingHours = document.getElementById('merchWorkingHoursSelect').value;
+                const hasDelivery = document.getElementById('merchDeliverySelect').value === 'yes';
+                const deliveryInfo = document.getElementById('merchDeliveryInfoInput').value.trim();
 
                 if (!storeName || !address) {
                     showToast('يرجى إدخال اسم المنشأة والعنوان في قنا', 'error');
@@ -1565,6 +1728,8 @@
                     foundedYear,
                     address,
                     workingHours,
+                    hasDelivery,
+                    deliveryInfo: hasDelivery ? (deliveryInfo || 'متاح التوصيل دليفري داخل قنا') : 'استلام من المحل فقط',
                     walletPhone: mainPhone,
                     extraPhones: [extra1, extra2].filter(Boolean).join(' / '),
                     description: 'منشأة مسجلة في دليل لقطة لأهالي قنا.',
@@ -1706,6 +1871,8 @@
             document.getElementById('storeExtraPhonesField').value = '';
             document.getElementById('storeAddressField').value = '';
             document.getElementById('storeWorkingHoursField').value = 'صباحي ومسائي (9 ص - 12 ص)';
+            document.getElementById('storeDeliveryField').value = 'yes';
+            document.getElementById('storeDeliveryInfoField').value = '';
             document.getElementById('storeDescField').value = '';
             draftStoreProducts = [];
             populateStoreCategorySelect();
@@ -1785,6 +1952,8 @@
             document.getElementById('storeExtraPhonesField').value = store.extraPhones || '';
             document.getElementById('storeAddressField').value = store.address || '';
             document.getElementById('storeWorkingHoursField').value = store.workingHours || 'صباحي ومسائي (9 ص - 12 ص)';
+            document.getElementById('storeDeliveryField').value = store.hasDelivery === false ? 'no' : 'yes';
+            document.getElementById('storeDeliveryInfoField').value = store.deliveryInfo || '';
             document.getElementById('storeDescField').value = store.description || '';
             draftStoreProducts = JSON.parse(JSON.stringify(store.products || []));
             populateStoreCategorySelect(store.categoryId);
@@ -1930,6 +2099,9 @@
         window.handleSaveStoreForm = function(e) {
             e.preventDefault();
             const editId = document.getElementById('editStoreIdInput').value;
+            const hasDelivery = document.getElementById('storeDeliveryField').value === 'yes';
+            const deliveryInfoRaw = document.getElementById('storeDeliveryInfoField').value.trim();
+
             const data = {
                 name: document.getElementById('storeNameField').value.trim(),
                 categoryId: document.getElementById('storeCategoryField').value,
@@ -1938,6 +2110,8 @@
                 extraPhones: document.getElementById('storeExtraPhonesField').value.trim(),
                 address: document.getElementById('storeAddressField').value.trim(),
                 workingHours: document.getElementById('storeWorkingHoursField').value,
+                hasDelivery,
+                deliveryInfo: hasDelivery ? (deliveryInfoRaw || 'متاح التوصيل دليفري داخل قنا') : 'استلام من المحل فقط',
                 description: document.getElementById('storeDescField').value.trim(),
                 products: draftStoreProducts
             };
@@ -2045,12 +2219,18 @@
             if (!store) return;
             const cat = state.categories.find(c => c.id === store.categoryId);
             const age = Math.max(1, new Date().getFullYear() - (store.foundedYear || 2020));
+            const hasDelivery = store.hasDelivery !== false;
 
             document.getElementById('detailStoreCategoryBadge').textContent = cat ? `${cat.icon} ${cat.name}` : 'منشأة';
             document.getElementById('detailStoreFoundedBadge').textContent = `تأسست عام ${store.foundedYear} (${age} سنة خبرة)`;
+            const delivBadge = document.getElementById('detailStoreDeliveryBadge');
+            delivBadge.textContent = hasDelivery ? '🛵 دليفري متاح' : '🏪 استلام من المحل فقط';
+            delivBadge.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-full ${hasDelivery ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`;
+
             document.getElementById('detailStoreName').textContent = store.name;
             document.getElementById('detailStoreAddress').textContent = `📍 العنوان: ${store.address}`;
             document.getElementById('detailStoreHours').textContent = `🕒 مواعيد العمل: ${store.workingHours || 'صباحي ومسائي (9 ص - 12 ص)'}`;
+            document.getElementById('detailStoreDeliveryInfo').textContent = `🛵 التوصيل: ${hasDelivery ? (store.deliveryInfo || 'متاح التوصيل دليفري داخل قنا') : 'استلام من مقر المحل فقط'}`;
             document.getElementById('detailStorePhones').textContent = `📱 محفظة/إنستاباي: ${store.walletPhone || '-'} | أرقام إضافية: ${store.extraPhones || '-'}`;
             document.getElementById('detailStoreDesc').textContent = store.description || 'مرحباً بكم في منشأتنا في محافظة قنا.';
 
@@ -2166,6 +2346,7 @@
             const phone = document.getElementById('checkoutPhoneInput').value.trim();
             const address = document.getElementById('checkoutAddressInput').value.trim();
             const payMethod = document.querySelector('input[name="checkoutPayment"]:checked').value;
+            const deliveryMode = document.querySelector('input[name="checkoutDeliveryMode"]:checked').value;
 
             if (!name || !phone || !address) {
                 showToast('يرجى إدخال الاسم ورقم الهاتف والعنوان في قنا لإتمام الطلب', 'error');
@@ -2188,11 +2369,12 @@
             }
 
             const payNames = { cod: 'الدفع عند الاستلام', wallet: 'المحفظة الإلكترونية / إنستاباي', visa: 'البطاقة البنكية / فيزا' };
+            const deliveryNames = { delivery: 'توصيل دليفري 🛵', pickup: 'استلام من المحل 🏪' };
             state.cart = [];
             saveLocalState(true);
             closeCartDrawer();
             renderAll();
-            showToast(`تم إرسال طلبك بنجاح يا ${name} (${payNames[payMethod]})! 🎉`, 'success');
+            showToast(`تم إرسال طلبك بنجاح يا ${name} (${deliveryNames[deliveryMode]} • ${payNames[payMethod]})! 🎉`, 'success');
         };
 
         // Initialize App on Load
