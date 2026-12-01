@@ -242,7 +242,7 @@
             border-radius: 9px;
         }
 
-        /* بانر الترحيب والإحصائيات */
+        /* بانر الترحيب والإحصائيات ووسائل الدفع */
         .hero-section {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
             color: #ffffff;
@@ -294,6 +294,7 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
+            margin-bottom: 12px;
         }
 
         .stat-card {
@@ -317,6 +318,22 @@
             color: #e2e8f0;
             font-weight: 600;
             margin-top: 4px;
+        }
+
+        .payment-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .payment-pill {
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 11px;
+            color: #f1f5f9;
+            text-align: center;
         }
 
         /* لوحات التحكم */
@@ -702,7 +719,7 @@
         </div>
     </header>
 
-    <!-- قسم الترحيب والعدادات الحية -->
+    <!-- قسم الترحيب والعدادات الحية ووسائل الدفع -->
     <section class="hero-section">
         <div class="container hero-grid">
             <div>
@@ -718,18 +735,26 @@
                 </div>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div id="visitorsCounter" class="stat-num">0</div>
-                    <div class="stat-label">👥 عداد الزوار</div>
+            <div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div id="visitorsCounter" class="stat-num">0</div>
+                        <div class="stat-label">👥 عداد الزوار</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="merchantsCounter" class="stat-num">0</div>
+                        <div class="stat-label">🏪 أصحاب المحلات</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="deliveryStoresCounter" class="stat-num">0</div>
+                        <div class="stat-label">🛵 محلات الدليفري</div>
+                    </div>
                 </div>
-                <div class="stat-card">
-                    <div id="merchantsCounter" class="stat-num">0</div>
-                    <div class="stat-label">🏪 أصحاب المحلات</div>
-                </div>
-                <div class="stat-card">
-                    <div id="deliveryStoresCounter" class="stat-num">0</div>
-                    <div class="stat-label">🛵 محلات الدليفري</div>
+
+                <div class="payment-strip">
+                    <div class="payment-pill">💵 الدفع عند الاستلام (COD)</div>
+                    <div class="payment-pill">📱 فودافون كاش وإنستاباي</div>
+                    <div class="payment-pill">💳 بطاقات Visa / MasterCard</div>
                 </div>
             </div>
         </div>
@@ -767,7 +792,7 @@
                 </div>
 
                 <div class="sub-box">
-                    <h4 style="margin:0 0 8px; font-size:14px;">🏪 حسابات أصحاب المحلات</h4>
+                    <h4 style="margin:0 0 8px; font-size:14px;">🏪 حسابات أصحاب المحلات وإدارتها</h4>
                     <div id="adminMerchantsList"></div>
                 </div>
 
@@ -783,7 +808,7 @@
             <div class="panel-header">
                 <div>
                     <h3 class="panel-title">🏪 لوحة إدارة منشأتك — <span id="merchantStoreHeading"></span></h3>
-                    <small style="color:#16a34a; font-weight:700;">حساب مفعل 🔔 <span id="merchantUnreadBadge">0</span> إشعار نجوم جديد</small>
+                    <small style="color:#16a34a; font-weight:700;">حساب مفعل 🔔 <span id="merchantUnreadBadge">0</span> إشعار نجوم وطلبات جديد</small>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:8px;">
                     <button id="merchantEditStoreBtn" type="button" class="btn btn-primary btn-sm">✏️ تعديل المحل والمنيو والأسعار</button>
@@ -796,7 +821,7 @@
             <div class="sub-grid-3">
                 <div class="sub-box">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
-                        <h4 style="margin:0; font-size:14px;">🔔 إشعارات المحل الفورية (النجوم والزبائن)</h4>
+                        <h4 style="margin:0; font-size:14px;">🔔 إشعارات المحل الفورية (النجوم والطلبات)</h4>
                         <button id="markAllNotifsReadBtn" type="button" class="btn btn-outline btn-sm">✓ تحديد الكل كمقروء</button>
                     </div>
                     <div id="merchantNotificationsList"></div>
@@ -1464,7 +1489,6 @@
             }
         ];
 
-        // حالة التطبيق
         const state = {
             visitorsCount: 1240,
             categories: [...DEFAULT_CATEGORIES],
@@ -1493,6 +1517,10 @@
         let isCloudReady = false;
         let deferredInstallPrompt = null;
 
+        function canAccessDriversApp() {
+            return state.currentRole === "admin" || state.currentRole === "merchant";
+        }
+
         function showToast(msg) {
             const banner = document.getElementById("toastBanner");
             const textEl = document.getElementById("toastMessage");
@@ -1501,7 +1529,7 @@
             clearTimeout(window.__toastTimer);
             window.__toastTimer = setTimeout(() => {
                 banner.classList.add("hidden");
-            }, 4000);
+            }, 4500);
         }
 
         function getAverageRating(ratingsArr) {
@@ -1567,8 +1595,9 @@
                 await signInAnonymously(auth);
                 onAuthStateChanged(auth, async (user) => {
                     if (!user) return;
-                    const appId = typeof __app_id !== "undefined" ? __app_id : "loqta-qena";
-                    cloudDocRef = doc(db, "artifacts", appId, "public", "data", "loqtaStateDoc");
+                    const rawAppId = typeof __app_id !== "undefined" ? String(__app_id) : "loqta-qena";
+                    const safeAppId = rawAppId.replace(/[^a-zA-Z0-9_-]/g, "_") || "loqta-qena";
+                    cloudDocRef = doc(db, "artifacts", safeAppId, "public", "data", "loqtaStateDoc", "state");
 
                     const snap = await getDoc(cloudDocRef);
                     if (snap.exists()) {
@@ -1592,6 +1621,7 @@
                     statusText.textContent = "متصل بسحابة Firebase الفورية (مزامنة حية لأهل قنا)";
 
                     await syncToCloud();
+                    populateCategorySelects();
                     renderAll();
 
                     onSnapshot(cloudDocRef, (docSnap) => {
@@ -1603,6 +1633,7 @@
                         if (Array.isArray(remote.drivers)) state.drivers = remote.drivers;
                         if (Array.isArray(remote.promoCodes)) state.promoCodes = remote.promoCodes;
                         if (typeof remote.visitorsCount === "number") state.visitorsCount = remote.visitorsCount;
+                        populateCategorySelects();
                         renderAll();
                     }, (err) => {
                         console.error("Snapshot error:", err);
@@ -1660,8 +1691,17 @@
                     const choice = await deferredInstallPrompt.userChoice;
                     if (choice.outcome === "accepted") {
                         showToast("تم تثبيت تطبيق لقطة Loqta على جهازك بنجاح!");
-        function canAccessDriversApp() {
-            return state.currentRole === "admin" || state.currentRole === "merchant";
+                    }
+                    deferredInstallPrompt = null;
+                    return;
+                }
+                const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+                if (isIOS) {
+                    showToast("لتثبيت التطبيق على الآيفون: اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية».");
+                } else {
+                    showToast("لتثبيت التطبيق: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+                }
+            });
         }
 
         function renderCountersAndSession() {
@@ -1795,7 +1835,7 @@
                                 <div class="store-meta">📍 ${st.address} • 🕒 ${st.hours || "مواعيد مرنة"}</div>
                                 <div class="store-meta">
                                     ⭐ <strong>${rating.avg}</strong> (${rating.count} تقييم)
-                                    ${storeDriversCount ? ` • 🛵 ${storeDriversCount} مندوب` : ""}
+                                    ${(canAccessDriversApp() && storeDriversCount) ? ` • 🛵 ${storeDriversCount} مندوب` : ""}
                                 </div>
                                 <p style="margin:0; font-size:13px; color:#475569;">${st.desc || ""}</p>
                             </div>
@@ -1825,7 +1865,10 @@
                         <div style="font-weight:800; font-size:13px;">${st.name}</div>
                         <small style="color:#64748b;">📞 ${st.phone} • ${st.address}</small>
                     </div>
-                    <span class="tag tag-delivery">مفعل ✓</span>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="window.__adminEditStore('${st.id}')">تعديل</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="window.__adminDeleteStore('${st.id}')">حذف</button>
+                    </div>
                 </div>
             `).join("");
 
@@ -1837,6 +1880,37 @@
                 </div>
             `).join("");
         }
+
+        function openStoreEditorFor(storeId) {
+            const st = state.stores.find((s) => s.id === storeId);
+            if (!st) return;
+            state.editingStoreId = st.id;
+            state.draftProducts = Array.isArray(st.products) ? [...st.products] : [];
+            state.draftMenuImages = Array.isArray(st.menuImages) ? [...st.menuImages] : [];
+
+            document.getElementById("editStoreName").value = st.name;
+            document.getElementById("editStoreCategory").value = st.categoryId;
+            document.getElementById("editStoreAddress").value = st.address;
+            document.getElementById("editStorePhone").value = st.phone;
+            document.getElementById("editStoreHours").value = st.hours || "صباحي ومسائي";
+            document.getElementById("editStoreDelivery").value = st.delivery || "yes";
+            document.getElementById("editStoreDeliveryNote").value = st.deliveryNote || "";
+            document.getElementById("editStoreDesc").value = st.desc || "";
+
+            renderDraftProductsAndMenu();
+            document.getElementById("storeEditorModal").classList.remove("hidden");
+        }
+
+        window.__adminEditStore = function (storeId) {
+            openStoreEditorFor(storeId);
+        };
+
+        window.__adminDeleteStore = async function (storeId) {
+            state.stores = state.stores.filter((s) => s.id !== storeId);
+            await syncToCloud();
+            renderAll();
+            showToast("تم حذف المحل من الدليل");
+        };
 
         function renderMerchantPanel(store) {
             document.getElementById("merchantStoreHeading").textContent = store.name;
@@ -2043,7 +2117,7 @@
                             <div>
                                 <h5 style="margin:0; font-size:15px; font-weight:900;">🛵 ${d.fullName}</h5>
                                 <small style="color:#64748b;">
-                                    الرقم القومي: <strong>${d.nationalId}</strong> • 📞 ${d.phone} • ${d.vehicleType} (${d.plateNumber})
+                                    الرقم القومي: <strong>${d.nationalId}</strong> • 📞 ${d.phone}${d.altPhone ? " • احتياطي: " + d.altPhone : ""} • ${d.vehicleType} (${d.plateNumber})
                                 </small>
                                 <div style="font-size:12px; color:#1d4ed8; font-weight:700;">
                                     المحل: ${storeLabel} • العنوان: ${d.address} • ⭐ ${r.avg} (${r.count} تقييم)
@@ -2058,7 +2132,7 @@
                             ${docs.idFront ? `<div><img src="${docs.idFront}" class="doc-thumb" onclick="window.__openLightbox('البطاقة (وش) - ${d.fullName}', '${docs.idFront}')"><div style="font-size:11px; text-align:center;">البطاقة (وش) 🔍</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">بطاقة وش غير مرفقة</div>`}
                             ${docs.idBack ? `<div><img src="${docs.idBack}" class="doc-thumb" onclick="window.__openLightbox('البطاقة (ضهر) - ${d.fullName}', '${docs.idBack}')"><div style="font-size:11px; text-align:center;">البطاقة (ضهر) 🔍</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">بطاقة ضهر غير مرفقة</div>`}
                             ${docs.licFront ? `<div><img src="${docs.licFront}" class="doc-thumb" onclick="window.__openLightbox('رخصة المركبة (وش) - ${d.fullName}', '${docs.licFront}')"><div style="font-size:11px; text-align:center;">الرخصة (وش) 🔍</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">رخصة وش غير مرفقة</div>`}
-                            ${docs.licBack ? `<div><img src="${docs.licBack}" class="doc-thumb" onclick="window.__openLightbox('رخصة المركبة (ضهر) - ${d.fullName}', '${docs.licBack}')"><div style="font-size:11px; text-align:center;">الرخصة (ضهر) 🔍</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">رخصة ضهر غير مرفقة</div>`}
+                            ${docs.licBack ? `<div><img src="${docs.licBack}" class="doc-thumb" onclick="window.__openLightbox('رخصة المركبة (ضهر) - ${d.fullName}', '${docs.licBack}')"><div style="font-size:11px; text-align:center;">رخصة ضهر غير مرفقة</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">رخصة ضهر غير مرفقة</div>`}
                         </div>
                     </div>
                 `;
@@ -2089,6 +2163,7 @@
                 state.deliveryOnly = false;
                 state.searchQuery = "";
                 document.getElementById("searchInput").value = "";
+                document.getElementById("filterDeliveryBtn").classList.remove("btn-success");
                 renderCategoriesAndStores();
             });
 
@@ -2222,8 +2297,10 @@
                     notifications: []
                 };
                 state.stores.push(newStore);
-                state.currentRole = "merchant";
-                state.currentMerchantId = newStore.id;
+                if (state.currentRole !== "admin") {
+                    state.currentRole = "merchant";
+                    state.currentMerchantId = newStore.id;
+                }
                 document.getElementById("authModal").classList.add("hidden");
                 e.target.reset();
                 await syncToCloud();
@@ -2284,23 +2361,7 @@
 
             // تعديل المحل والمنيو والمنتجات
             document.getElementById("merchantEditStoreBtn").addEventListener("click", () => {
-                const st = state.stores.find((s) => s.id === state.currentMerchantId);
-                if (!st) return;
-                state.editingStoreId = st.id;
-                state.draftProducts = Array.isArray(st.products) ? [...st.products] : [];
-                state.draftMenuImages = Array.isArray(st.menuImages) ? [...st.menuImages] : [];
-
-                document.getElementById("editStoreName").value = st.name;
-                document.getElementById("editStoreCategory").value = st.categoryId;
-                document.getElementById("editStoreAddress").value = st.address;
-                document.getElementById("editStorePhone").value = st.phone;
-                document.getElementById("editStoreHours").value = st.hours || "صباحي ومسائي";
-                document.getElementById("editStoreDelivery").value = st.delivery || "yes";
-                document.getElementById("editStoreDeliveryNote").value = st.deliveryNote || "";
-                document.getElementById("editStoreDesc").value = st.desc || "";
-
-                renderDraftProductsAndMenu();
-                document.getElementById("storeEditorModal").classList.remove("hidden");
+                openStoreEditorFor(state.currentMerchantId);
             });
 
             function renderDraftProductsAndMenu() {
@@ -2477,6 +2538,11 @@
                 document.getElementById("ratingItemNameInput").value = "";
 
                 await syncToCloud();
+                renderStoreReviews(store);
+                renderAll();
+                showToast(`تم إرسال تقييمك (${state.selectedStars} نجوم) وإشعار «${store.name}» فوراً!`);
+            });
+
             // أبلكيشن مناديب الدليفري (البطاقة وش وضهر + الرخصة وش وضهر) — لمالك الموقع وصاحب المحل فقط
             function openDriversModal() {
                 if (!canAccessDriversApp()) {
