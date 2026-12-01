@@ -2,7 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#312e81">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="لقطة Loqta">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link id="pwaManifestLink" rel="manifest">
+    <link id="appleTouchIconLink" rel="apple-touch-icon">
     <title>لقطة Loqta — دليل المتاجر والإعلانات لأهل قنا</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,6 +42,9 @@
                 <span id="roleBadgeText" class="text-slate-300 font-semibold">وضع الزائر (Guest) 👁️</span>
             </div>
             <div class="flex items-center gap-2">
+                <button id="installAppBtn" onclick="triggerPwaInstall()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 shadow-sm">
+                    📲 تثبيت التطبيق
+                </button>
                 <button onclick="openAuthModal('designer')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
                     🛡️ دخول الإدارة
                 </button>
@@ -207,7 +217,7 @@
                         🏪 سجل محلك الآن مجاناً
                     </button>
                     <button onclick="openCreateAdModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition">
-                        📢 أعلن عن منتجاتك هنا بداً (من 10ج)
+                        📢 أعلن عن عرضك (من 10ج)
                     </button>
                 </div>
             </div>
@@ -731,6 +741,37 @@
                     إلغاء
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- 8. PWA Install Guide Modal (iOS & Android Fallback) -->
+    <div id="pwaInstallModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center font-black text-lg shadow">ل</div>
+                    <div>
+                        <h3 class="text-base font-black text-slate-900">تثبيت تطبيق لقطة Loqta</h3>
+                        <p class="text-[11px] text-slate-500">يعمل بملء الشاشة على الأندرويد والآيفون</p>
+                    </div>
+                </div>
+                <button onclick="closePwaInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs text-slate-700">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                    <p class="font-black text-emerald-900 mb-1">🤖 لهواتف الأندرويد (Chrome):</p>
+                    <p class="leading-relaxed">اضغط على قائمة المتصفح (الثلاث نقاط <strong>⋮</strong> بالأعلى) ثم اختر <strong>«تثبيت التطبيق» (Install App)</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5">
+                    <p class="font-black text-indigo-900 mb-1">🍎 لهواتف الآيفون (Safari):</p>
+                    <p class="leading-relaxed">اضغط على زر المشاركة <strong>(Share ⬆️)</strong> في أسفل متصفح سفاري، ثم اختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong>.</p>
+                </div>
+            </div>
+
+            <button type="button" onclick="closePwaInstallModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+                فهمت، إغلاق
+            </button>
         </div>
     </div>
 
@@ -2086,7 +2127,103 @@
             loadLocalState();
             renderAll();
             initFirebaseSystem();
+            initPwaSupport();
         });
+
+        // ==================== PWA (Android & iOS App Support) ====================
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.classList.add('animate-pulse');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.classList.add('hidden');
+            showToast('تم تثبيت تطبيق لقطة Loqta على هاتفك بنجاح! 🎉', 'success');
+        });
+
+        window.triggerPwaInstall = async function() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                }
+            } else {
+                document.getElementById('pwaInstallModal').classList.remove('hidden');
+            }
+        };
+
+        window.closePwaInstallModal = function() {
+            document.getElementById('pwaInstallModal').classList.add('hidden');
+        };
+
+        function initPwaSupport() {
+            try {
+                // توليد أيقونة التطبيق SVG عالية الجودة
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                    <defs>
+                        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#4f46e5"/>
+                            <stop offset="50%" stop-color="#2563eb"/>
+                            <stop offset="100%" stop-color="#06b6d4"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="512" height="512" rx="112" fill="url(#g)"/>
+                    <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Cairo, Arial, sans-serif" font-weight="900" font-size="290">ل</text>
+                </svg>`;
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+                const appleIcon = document.getElementById('appleTouchIconLink');
+                if (appleIcon) appleIcon.href = iconUrl;
+
+                // إنشاء ملف manifest.json ديناميكي يعمل مباشرة على GitHub Pages
+                const manifest = {
+                    name: 'لقطة Loqta — دليل متاجر وعروض قنا',
+                    short_name: 'لقطة Loqta',
+                    description: 'دليل المحلات والمطاعم والعروض والإعلانات المبوبة لأهالي محافظة قنا',
+                    start_url: window.location.href,
+                    scope: window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1),
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#0f172a',
+                    theme_color: '#312e81',
+                    lang: 'ar',
+                    dir: 'rtl',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwaManifestLink');
+                if (manifestLink) manifestLink.href = manifestUrl;
+
+                // تسجيل Service Worker مدمج لتسريع التصفح ودعم التثبيت
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'loqta-qena-pwa-v1';
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('PWA init notice:', err);
+            }
+        }
     </script>
 </body>
 </html>
