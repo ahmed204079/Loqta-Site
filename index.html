@@ -207,7 +207,7 @@
                         🏪 سجل محلك الآن مجاناً
                     </button>
                     <button onclick="openCreateAdModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition">
-                        📢 أعلن عن منتجاتك بداً  (من 10ج)
+                        📢 أعلن عن عرضك (من 10ج)
                     </button>
                 </div>
             </div>
@@ -874,8 +874,19 @@
         let draftStoreProducts = [];
         let merchantAuthMode = 'login';
 
+        // إعدادات مشروع Firebase السحابية الخاصة بموقع لقطة قنا (loqta-qena)
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAA9GQ4RFCILx7nfXi8Mdkrhn-2nZxFZuA",
+            authDomain: "loqta-qena.firebaseapp.com",
+            projectId: "loqta-qena",
+            storageBucket: "loqta-qena.firebasestorage.app",
+            messagingSenderId: "610544570505",
+            appId: "1:610544570505:web:5c71056ae6aa95deccb658",
+            measurementId: "G-F4G3GT5LWT"
+        };
+
         // Firebase Cloud Sync Setup
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'loqta-qena-app';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'loqta-qena';
         let db = null;
         let currentUser = null;
         let isCloudActive = false;
@@ -884,7 +895,9 @@
             const dot = document.getElementById('cloudStatusDot');
             const statusText = document.getElementById('cloudStatusText');
             try {
-                const rawConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+                const rawConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                    ? JSON.parse(__firebase_config)
+                    : DEFAULT_FIREBASE_CONFIG;
                 if (rawConfig && rawConfig.apiKey) {
                     const app = initializeApp(rawConfig);
                     const auth = getAuth(app);
@@ -910,6 +923,9 @@
                             if (cloudData.activationCodes) state.activationCodes = cloudData.activationCodes;
                             saveLocalState(false);
                             renderAll();
+                        } else {
+                            // رفع البيانات الأولية للسحابة عند أول تشغيل للمشروع
+                            syncToCloud();
                         }
                     }, (err) => console.warn('Snapshot listener notice:', err));
                 }
