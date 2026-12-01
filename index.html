@@ -365,7 +365,7 @@
 
         .sub-grid-3 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 14px;
             margin-top: 14px;
         }
@@ -730,7 +730,7 @@
                 </p>
                 <div class="hero-buttons">
                     <button id="heroRegisterStoreBtn" type="button" class="btn btn-gold">🏪 سجل محلك أو مطعمك الآن</button>
-                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن عروضك (من 10 ج)</button>
+                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن عرضك (من 10 ج)</button>
                     <button id="heroDriverApplyBtn" type="button" class="btn btn-success hidden">🛵 تسجيل مندوب دليفري</button>
                 </div>
             </div>
@@ -766,7 +766,7 @@
             <div class="panel-header">
                 <div>
                     <h3 class="panel-title">🛡️ لوحة تحكم مالك الموقع — لقطة قنا</h3>
-                    <small style="color:#64748b;">إدارة الأقسام، المحلات، الإعلانات المبوبة، أكواد التفعيل، وحسابات أصحاب المحلات والمناديب</small>
+                    <small style="color:#64748b;">إدارة الأقسام (إضافة/تعديل/حذف)، المحلات، الإعلانات المبوبة، أكواد التفعيل، وحسابات أصحاب المحلات والمناديب</small>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:8px;">
                     <button id="openAddCategoryBtn" type="button" class="btn btn-primary btn-sm">+ إضافة قسم رئيسي</button>
@@ -777,6 +777,11 @@
             </div>
 
             <div class="sub-grid-3">
+                <div class="sub-box">
+                    <h4 style="margin:0 0 8px; font-size:14px;">🗂️ إدارة الأقسام (تعديل وحذف)</h4>
+                    <div id="adminCategoriesList"></div>
+                </div>
+
                 <div class="sub-box">
                     <h4 style="margin:0 0 8px; font-size:14px;">🎟️ توليد كود تفعيل إعلان مبوب</h4>
                     <div class="form-group">
@@ -1020,6 +1025,30 @@
                     🏪
                 </div>
                 <button type="submit" class="btn btn-primary" style="width:100%;">حفظ القسم</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل قسم قائم -->
+    <div id="editCategoryModal" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-head">
+                <h3 style="margin:0; font-size:18px; font-weight:900;">✏️ تعديل القسم</h3>
+                <button type="button" class="btn btn-outline btn-sm" data-close="editCategoryModal">✕</button>
+            </div>
+            <form id="editCategoryForm">
+                <div class="form-group">
+                    <label class="form-label">* اسم القسم</label>
+                    <input id="editCategoryNameInput" type="text" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">* أيقونة القسم (Combo Box)</label>
+                    <select id="editCategoryIconSelect" class="form-control"></select>
+                </div>
+                <div id="editCategoryIconPreviewBox" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px; text-align:center; font-size:28px;">
+                    🏪
+                </div>
+                <button type="submit" class="btn btn-success" style="width:100%;">💾 حفظ تعديل القسم</button>
             </form>
         </div>
     </div>
@@ -1532,6 +1561,7 @@
             currentMerchantId: null,
             activeDetailStoreId: null,
             editingStoreId: null,
+            editingCategoryId: null,
             draftProducts: [],
             draftMenuImages: [],
             draftDriverDocs: { idFront: "", idBack: "", licFront: "", licBack: "" },
@@ -1935,6 +1965,23 @@
         }
 
         function renderAdminPanel() {
+            const catsBox = document.getElementById("adminCategoriesList");
+            catsBox.innerHTML = state.categories.map((cat) => {
+                const storeCount = state.stores.filter((s) => s.categoryId === cat.id).length;
+                return `
+                    <div class="list-item-box">
+                        <div>
+                            <strong style="font-size:13px;">${cat.icon} ${cat.name}</strong>
+                            <div style="font-size:11px; color:#64748b;">${storeCount} محل مرتبط</div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="window.__openEditCategory('${cat.id}')">تعديل</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="window.__deleteCategory('${cat.id}')">حذف</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
             const codesBox = document.getElementById("generatedCodesList");
             codesBox.innerHTML = state.promoCodes.map((code) => `
                 <div class="list-item-box">
@@ -1965,6 +2012,40 @@
                 </div>
             `).join("");
         }
+
+        window.__openEditCategory = function (catId) {
+            const cat = state.categories.find((c) => c.id === catId);
+            if (!cat) return;
+            state.editingCategoryId = cat.id;
+            document.getElementById("editCategoryNameInput").value = cat.name;
+            const sel = document.getElementById("editCategoryIconSelect");
+            sel.value = cat.icon;
+            updateEditCategoryPreview();
+            document.getElementById("editCategoryModal").classList.remove("hidden");
+        };
+
+        window.__deleteCategory = async function (catId) {
+            const cat = state.categories.find((c) => c.id === catId);
+            if (!cat) return;
+            if (state.categories.length <= 1) {
+                showToast("يجب الإبقاء على قسم واحد على الأقل في الدليل");
+                return;
+            }
+            const fallbackCat = state.categories.find((c) => c.id !== catId);
+            state.stores.forEach((st) => {
+                if (st.categoryId === catId && fallbackCat) {
+                    st.categoryId = fallbackCat.id;
+                }
+            });
+            state.categories = state.categories.filter((c) => c.id !== catId);
+            if (state.selectedCategoryId === catId) {
+                state.selectedCategoryId = "all";
+            }
+            populateCategorySelects();
+            await syncToCloud();
+            renderAll();
+            showToast(`تم حذف القسم «${cat.name}» ونقل محلاته تلقائياً`);
+        };
 
         function openStoreEditorFor(storeId) {
             const st = state.stores.find((s) => s.id === storeId);
@@ -2161,9 +2242,20 @@
             document.getElementById("editStoreCategory").innerHTML = opts;
         }
 
+        function updateEditCategoryPreview() {
+            const sel = document.getElementById("editCategoryIconSelect");
+            const prev = document.getElementById("editCategoryIconPreviewBox");
+            const chosen = CATEGORY_ICONS.find((i) => i.icon === sel.value) || CATEGORY_ICONS[0];
+            prev.innerHTML = `<div style="font-size:32px; line-height:1.2;">${chosen.icon}</div><div style="font-size:13px; font-weight:800; color:#1e293b; margin-top:4px;">${chosen.label}</div>`;
+        }
+
         function populateIconComboBox() {
+            const optionsHtml = CATEGORY_ICONS.map((item) => `<option value="${item.icon}">${item.icon} ${item.label}</option>`).join("");
             const sel = document.getElementById("newCategoryIconSelect");
-            sel.innerHTML = CATEGORY_ICONS.map((item) => `<option value="${item.icon}">${item.icon} ${item.label}</option>`).join("");
+            const editSel = document.getElementById("editCategoryIconSelect");
+            sel.innerHTML = optionsHtml;
+            editSel.innerHTML = optionsHtml;
+
             const prev = document.getElementById("categoryIconPreviewBox");
             const updatePreview = () => {
                 const chosen = CATEGORY_ICONS.find((i) => i.icon === sel.value) || CATEGORY_ICONS[0];
@@ -2171,6 +2263,7 @@
             };
             updatePreview();
             sel.addEventListener("change", updatePreview);
+            editSel.addEventListener("change", updateEditCategoryPreview);
         }
 
         function renderDriversModal() {
@@ -2430,6 +2523,25 @@
                 await syncToCloud();
                 renderAll();
                 showToast(`تم إضافة القسم «${icon} ${name}»`);
+            });
+
+            document.getElementById("editCategoryForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const idx = state.categories.findIndex((c) => c.id === state.editingCategoryId);
+                if (idx === -1) return;
+                const name = document.getElementById("editCategoryNameInput").value.trim();
+                const icon = document.getElementById("editCategoryIconSelect").value;
+                if (!name) return;
+                state.categories[idx] = {
+                    ...state.categories[idx],
+                    name,
+                    icon
+                };
+                populateCategorySelects();
+                document.getElementById("editCategoryModal").classList.add("hidden");
+                await syncToCloud();
+                renderAll();
+                showToast(`تم تعديل القسم إلى «${icon} ${name}»`);
             });
 
             document.getElementById("generatePromoCodeBtn").addEventListener("click", async () => {
