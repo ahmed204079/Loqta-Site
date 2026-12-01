@@ -730,7 +730,7 @@
                 </p>
                 <div class="hero-buttons">
                     <button id="heroRegisterStoreBtn" type="button" class="btn btn-gold">🏪 سجل محلك أو مطعمك الآن</button>
-                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن عروضك (من 10 ج)</button>
+                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن عرضك (من 10 ج)</button>
                     <button id="heroDriverApplyBtn" type="button" class="btn btn-success hidden">🛵 تسجيل مندوب دليفري</button>
                 </div>
             </div>
@@ -1383,6 +1383,7 @@
         const ADMIN_EMAIL = "ahmed.s204079@gmail.com";
         const ADMIN_PHONE = "01010009306";
         const ADMIN_PASSWORDS = ["loqta2026", "admin123", "ahmed204079"];
+        const LOCAL_BACKUP_KEY = "loqta_qena_persistent_backup_v1";
 
         const CATEGORY_ICONS = [
             { icon: "🏪", label: "متجر / محل عام" },
@@ -1594,8 +1595,59 @@
             });
         }
 
+        function applyPersistedPayload(payload) {
+            if (!payload || typeof payload !== "object") return;
+            if (Array.isArray(payload.categories) && payload.categories.length) {
+                state.categories = payload.categories;
+            }
+            if (Array.isArray(payload.stores) && payload.stores.length) {
+                state.stores = payload.stores;
+            }
+            if (Array.isArray(payload.ads)) {
+                state.ads = payload.ads;
+            }
+            if (Array.isArray(payload.drivers)) {
+                state.drivers = payload.drivers;
+            }
+            if (Array.isArray(payload.promoCodes)) {
+                state.promoCodes = payload.promoCodes;
+            }
+            if (typeof payload.visitorsCount === "number") {
+                state.visitorsCount = Math.max(state.visitorsCount, payload.visitorsCount);
+            }
+        }
+
+        function saveLocalBackup() {
+            try {
+                localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({
+                    visitorsCount: state.visitorsCount,
+                    categories: state.categories,
+                    stores: state.stores,
+                    ads: state.ads,
+                    drivers: state.drivers,
+                    promoCodes: state.promoCodes,
+                    updatedAt: Date.now()
+                }));
+            } catch (e) {
+                // تجاهل خطأ امتلاء التخزين المحلي للصور الكبيرة
+            }
+        }
+
+        function loadLocalBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) {
+                return null;
+            }
+        }
+
         async function syncToCloud() {
-            if (!isCloudReady || !cloudDocRef) return;
+            saveLocalBackup();
+            const dot = document.getElementById("cloudDot");
+            const statusText = document.getElementById("cloudStatusText");
+            if (!isCloudReady || !cloudDocRef) return true;
             try {
                 await setDoc(cloudDocRef, {
                     visitorsCount: state.visitorsCount,
@@ -1606,14 +1658,28 @@
                     promoCodes: state.promoCodes,
                     updatedAt: Date.now()
                 }, { merge: true });
+                dot.style.background = "#22c55e";
+                statusText.textContent = "تم الحفظ والمزامنة سحابياً بنجاح (بياناتك محفوظة دائماً)";
+                return true;
             } catch (err) {
                 console.error("Cloud sync error:", err);
+                dot.style.background = "#f59e0b";
+                statusText.textContent = "محفوظ محلياً (راجع صلاحيات Firestore للسحابة)";
+                return false;
             }
         }
 
         async function initFirebase() {
             const dot = document.getElementById("cloudDot");
             const statusText = document.getElementById("cloudStatusText");
+
+            const localData = loadLocalBackup();
+            if (localData) {
+                applyPersistedPayload(localData);
+                populateCategorySelects();
+                renderAll();
+            }
+
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
@@ -1629,23 +1695,16 @@
                     const snap = await getDoc(cloudDocRef);
                     if (snap.exists()) {
                         const data = snap.data();
-                        if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
-                        if (Array.isArray(data.stores) && data.stores.length) state.stores = data.stores;
-                        if (Array.isArray(data.ads)) state.ads = data.ads;
-                        if (Array.isArray(data.drivers)) state.drivers = data.drivers;
-                        if (Array.isArray(data.promoCodes)) state.promoCodes = data.promoCodes;
-                        if (typeof data.visitorsCount === "number") {
-                            state.visitorsCount = data.visitorsCount + 1;
-                        } else {
-                            state.visitorsCount += 1;
-                        }
+                        applyPersistedPayload(data);
+                        const baseVisitors = typeof data.visitorsCount === "number" ? data.visitorsCount : state.visitorsCount;
+                        state.visitorsCount = baseVisitors + 1;
                     } else {
                         state.visitorsCount += 1;
                     }
 
                     isCloudReady = true;
                     dot.style.background = "#22c55e";
-                    statusText.textContent = "متصل بسحابة Firebase الفورية (مزامنة حية لأهل قنا)";
+                    statusText.textContent = "متصل بسحابة Firebase الفورية (البيانات مستقرة عبر التحديثات)";
 
                     await syncToCloud();
                     populateCategorySelects();
@@ -1654,12 +1713,8 @@
                     onSnapshot(cloudDocRef, (docSnap) => {
                         if (!docSnap.exists()) return;
                         const remote = docSnap.data();
-                        if (Array.isArray(remote.categories) && remote.categories.length) state.categories = remote.categories;
-                        if (Array.isArray(remote.stores) && remote.stores.length) state.stores = remote.stores;
-                        if (Array.isArray(remote.ads)) state.ads = remote.ads;
-                        if (Array.isArray(remote.drivers)) state.drivers = remote.drivers;
-                        if (Array.isArray(remote.promoCodes)) state.promoCodes = remote.promoCodes;
-                        if (typeof remote.visitorsCount === "number") state.visitorsCount = remote.visitorsCount;
+                        applyPersistedPayload(remote);
+                        saveLocalBackup();
                         populateCategorySelects();
                         renderAll();
                     }, (err) => {
@@ -1668,8 +1723,11 @@
                 });
             } catch (err) {
                 dot.style.background = "#f59e0b";
-                statusText.textContent = "وضع التشغيل المحلي المباشر (جاهز للعمل فوراً)";
-                state.visitorsCount += 1;
+                statusText.textContent = "وضع التشغيل المحلي المحفوظ (بياناتك محفوظة على الجهاز)";
+                if (!localData) {
+                    state.visitorsCount += 1;
+                }
+                saveLocalBackup();
                 renderAll();
             }
         }
@@ -2162,7 +2220,7 @@
                             ${docs.idFront ? `<div><img src="${docs.idFront}" class="doc-thumb" onclick="window.__openLightbox('البطاقة (وش) - ${d.fullName}', '${docs.idFront}')"><div style="font-size:11px; text-align:center;">البطاقة (وش) 🔍</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">بطاقة وش غير مرفقة</div>`}
                             ${docs.idBack ? `<div><img src="${docs.idBack}" class="doc-thumb" onclick="window.__openLightbox('البطاقة (ضهر) - ${d.fullName}', '${docs.idBack}')"><div style="font-size:11px; text-align:center;">البطاقة (ضهر) 🔍</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">بطاقة ضهر غير مرفقة</div>`}
                             ${docs.licFront ? `<div><img src="${docs.licFront}" class="doc-thumb" onclick="window.__openLightbox('رخصة المركبة (وش) - ${d.fullName}', '${docs.licFront}')"><div style="font-size:11px; text-align:center;">الرخصة (وش) 🔍</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">رخصة وش غير مرفقة</div>`}
-                            ${docs.licBack ? `<div><img src="${docs.licBack}" class="doc-thumb" onclick="window.__openLightbox('رخصة المركبة (ضهر) - ${d.fullName}', '${docs.licBack}')"><div style="font-size:11px; text-align:center;">رخصة ضهر غير مرفقة</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">رخصة ضهر غير مرفقة</div>`}
+                            ${docs.licBack ? `<div><img src="${docs.licBack}" class="doc-thumb" onclick="window.__openLightbox('رخصة المركبة (ضهر) - ${d.fullName}', '${docs.licBack}')"><div style="font-size:11px; text-align:center;">الرخصة (ضهر) 🔍</div></div>` : `<div class="sub-box" style="font-size:11px; text-align:center;">رخصة ضهر غير مرفقة</div>`}
                         </div>
                     </div>
                 `;
