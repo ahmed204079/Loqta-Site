@@ -217,7 +217,7 @@
                         🏪 سجل محلك الآن مجاناً
                     </button>
                     <button onclick="openCreateAdModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition">
-                        📢 أعلن عن منتجاتك هنا بداً (من 10ج)
+                        📢 أعلن عن عرضك (من 10ج)
                     </button>
                 </div>
             </div>
@@ -407,99 +407,32 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المنشأة بالتفصيل في قنا *</label>
                         <input type="text" id="merchAddressInput" placeholder="مثال: قنا - ميدان الساعة - بجوار..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
                     </div>
-                </div>
-
-                <button type="submit" id="merchantSubmitBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
-                    دخول مالك المحل
-                </button>
-            </form>
-
-            <!-- C. Site Owner / Designer Login Form -->
-            <form id="designerAuthForm" onsubmit="handleDesignerLogin(event)" class="hidden space-y-4">
-                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs text-indigo-800 leading-relaxed">
-                    🛡️ <strong>بوابة إدارة المنصة:</strong> مخصصة لمالك الموقع والمصمم فقط لإدارة الأقسام الرئيسية، تفعيل حسابات المحلات، واعتماد الإعلانات المبوبة.
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني أو رقم الهاتف *</label>
-                    <input type="text" id="designerIdentifierInput" required placeholder="أدخل البريد الإلكتروني أو رقم الهاتف" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm" dir="ltr">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور *</label>
-                    <input type="password" id="designerPasswordInput" required placeholder="••••••••••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm" dir="ltr">
-                </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
-                    تسجيل الدخول كمالك الموقع
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 2. Add Main Category Modal (Designer Only) -->
-    <div id="addCategoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-fade-in">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="text-base font-black text-slate-900">➕ إضافة قسم رئيسي جديد</h3>
-                <button onclick="closeAddCategoryModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold">✕</button>
-            </div>
-            <form onsubmit="handleAddCategorySubmit(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم القسم (بالعربية) *</label>
-                    <input type="text" id="newCatNameInput" required placeholder="مثال: صيدليات، حلويات، موبايلات..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">أيقونة القسم (إيموجي) *</label>
-                    <input type="text" id="newCatIconInput" required value="🏪" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm">
-                </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
-                    حفظ القسم الرئيسي
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 3. Register / Edit Store & Products Modal (Merchant for own store / Designer for any) -->
-    <div id="storeEditorModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl animate-fade-in my-auto max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <div>
-                    <h3 id="storeEditorModalTitle" class="text-lg font-black text-slate-900">🏪 بيانات المنشأة والمنتجات والعروض</h3>
-                    <p class="text-xs text-slate-500">أضف أو عدّل بيانات محلك والمنتجات المعروضة مع السعر القديم والسعر بعد الخصم</p>
-                </div>
-                <button onclick="closeStoreEditorModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold">✕</button>
-            </div>
-
-            <form onsubmit="handleSaveStoreForm(event)" class="space-y-4">
-                <input type="hidden" id="editStoreIdInput">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم المحل / المنشأة *</label>
-                        <input type="text" id="storeNameField" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">القسم الرئيسي *</label>
-                        <select id="storeCategoryField" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500"></select>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">مواعيد العمل *</label>
+                        <select id="merchWorkingHoursSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none bg-white">
+                            <option value="مفتوح دائماً (24 ساعة)">🕒 مفتوح دائماً (24 ساعة)</option>
+                            <option value="صباحي ومسائي (9 ص - 12 ص)" selected>☀️🌙 صباحي ومسائي (9 ص - 12 ص)</option>
+                            <option value="فترة صباحية فقط (9 ص - 5 م)">☀️ فترة صباحية فقط (9 ص - 5 م)</option>
+                            <option value="فترة مسائية فقط (4 م - 2 ص)">🌙 فترة مسائية فقط (4 م - 2 ص)</option>
+                            <option value="طوال أيام الأسبوع (10 ص - 11 م)">📅 طوال أيام الأسبوع (10 ص - 11 م)</option>
+                        </select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">سنة التأسيس *</label>
-                        <input type="number" id="storeFoundedField" required min="1950" max="2026" value="2018" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم المحفظة / إنستاباي *</label>
-                        <input type="tel" id="storeWalletPhoneField" required placeholder="010xxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" dir="ltr">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">أرقام إضافية للتواصل</label>
-                        <input type="text" id="storeExtraPhonesField" placeholder="011xxx / 012xxx" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" dir="ltr">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">العنوان في قنا *</label>
                         <input type="text" id="storeAddressField" required placeholder="قنا - شارع..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">مواعيد العمل *</label>
+                        <select id="storeWorkingHoursField" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none bg-white">
+                            <option value="مفتوح دائماً (24 ساعة)">🕒 مفتوح دائماً (24 ساعة)</option>
+                            <option value="صباحي ومسائي (9 ص - 12 ص)">☀️🌙 صباحي ومسائي (9 ص - 12 ص)</option>
+                            <option value="فترة صباحية فقط (9 ص - 5 م)">☀️ فترة صباحية فقط (9 ص - 5 م)</option>
+                            <option value="فترة مسائية فقط (4 م - 2 ص)">🌙 فترة مسائية فقط (4 م - 2 ص)</option>
+                            <option value="طوال أيام الأسبوع (10 ص - 11 م)">📅 طوال أيام الأسبوع (10 ص - 11 م)</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">نبذة عن المنشأة</label>
@@ -646,6 +579,7 @@
                     </div>
                     <h3 id="detailStoreName" class="text-xl font-black text-slate-900"></h3>
                     <p id="detailStoreAddress" class="text-xs text-slate-600 mt-1"></p>
+                    <p id="detailStoreHours" class="text-xs text-indigo-700 font-bold mt-1"></p>
                     <p id="detailStorePhones" class="text-xs text-emerald-700 font-bold mt-1"></p>
                 </div>
                 <button onclick="closeStoreDetailsModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
@@ -821,6 +755,7 @@
                     name: 'مشويات النيل القنائي',
                     foundedYear: 2012,
                     address: 'قنا - كورنيش النيل بجوار نادي التجديف',
+                    workingHours: 'صباحي ومسائي (9 ص - 12 ص)',
                     walletPhone: '01001234567',
                     extraPhones: '01112345678 / 01212345678',
                     description: 'أشهى المشويات والطواجن الصعيدية الأصيلة في قلب مدينة قنا مع خدمة التوصيل السريع.',
@@ -836,6 +771,7 @@
                     name: 'أزياء صعيد مصر الحديثة',
                     foundedYear: 2017,
                     address: 'قنا - شارع 23 يوليو أمام بنك مصر',
+                    workingHours: 'طوال أيام الأسبوع (10 ص - 11 م)',
                     walletPhone: '01010009306',
                     extraPhones: '01099887766',
                     description: 'تشكيلة راقية من الملابس الرجالي والشبابي بأجود الخامات وأفضل الأسعار لأهالي قنا.',
@@ -851,6 +787,7 @@
                     name: 'كافيه لؤلؤة قنا',
                     foundedYear: 2020,
                     address: 'قنا - ميدان الساعة - الدور الثاني',
+                    workingHours: 'مفتوح دائماً (24 ساعة)',
                     walletPhone: '01010009306',
                     extraPhones: '01554433221',
                     description: 'جلسات عائلية وشبابية هادئة مع أجود أنواع القهوة والمشروبات الطازجة والحلويات.',
@@ -865,6 +802,7 @@
                     name: 'سنتر الأمل للأجهزة الكهربائية',
                     foundedYear: 2008,
                     address: 'قنا - شارع الجميل بجوار محطة القطار',
+                    workingHours: 'فترة صباحية فقط (9 ص - 5 م)',
                     walletPhone: '01010009306',
                     extraPhones: '01022334455',
                     description: 'وكيل معتمد لكبرى ماركات الأجهزة المنزلية والكهربائية وتجهيز العرائس في قنا.',
@@ -1233,6 +1171,7 @@
                             <!-- Address & Phones -->
                             <div class="space-y-1 text-xs text-slate-600 mb-3 bg-slate-50 p-3 rounded-2xl">
                                 <p>📍 <strong>العنوان:</strong> ${store.address}</p>
+                                <p>🕒 <strong>مواعيد العمل:</strong> <span class="font-bold text-indigo-700">${store.workingHours || 'صباحي ومسائي (9 ص - 12 ص)'}</span></p>
                                 <p>📱 <strong>محفظة/إنستاباي:</strong> <span dir="ltr" class="font-bold text-slate-800">${store.walletPhone || '-'}</span></p>
                                 ${store.extraPhones ? `<p>☎️ <strong>أرقام إضافية:</strong> <span dir="ltr">${store.extraPhones}</span></p>` : ''}
                             </div>
@@ -1472,6 +1411,7 @@
                 const extra1 = document.getElementById('merchExtraPhone1Input').value.trim();
                 const extra2 = document.getElementById('merchExtraPhone2Input').value.trim();
                 const address = document.getElementById('merchAddressInput').value.trim();
+                const workingHours = document.getElementById('merchWorkingHoursSelect').value;
 
                 if (!storeName || !address) {
                     showToast('يرجى إدخال اسم المنشأة والعنوان في قنا', 'error');
@@ -1498,6 +1438,7 @@
                     name: storeName,
                     foundedYear,
                     address,
+                    workingHours,
                     walletPhone: mainPhone,
                     extraPhones: [extra1, extra2].filter(Boolean).join(' / '),
                     description: 'منشأة مسجلة في دليل لقطة لأهالي قنا.',
@@ -1636,6 +1577,7 @@
             document.getElementById('storeWalletPhoneField').value = '';
             document.getElementById('storeExtraPhonesField').value = '';
             document.getElementById('storeAddressField').value = '';
+            document.getElementById('storeWorkingHoursField').value = 'صباحي ومسائي (9 ص - 12 ص)';
             document.getElementById('storeDescField').value = '';
             draftStoreProducts = [];
             populateStoreCategorySelect();
@@ -1714,6 +1656,7 @@
             document.getElementById('storeWalletPhoneField').value = store.walletPhone || '';
             document.getElementById('storeExtraPhonesField').value = store.extraPhones || '';
             document.getElementById('storeAddressField').value = store.address || '';
+            document.getElementById('storeWorkingHoursField').value = store.workingHours || 'صباحي ومسائي (9 ص - 12 ص)';
             document.getElementById('storeDescField').value = store.description || '';
             draftStoreProducts = JSON.parse(JSON.stringify(store.products || []));
             populateStoreCategorySelect(store.categoryId);
@@ -1866,6 +1809,7 @@
                 walletPhone: document.getElementById('storeWalletPhoneField').value.trim(),
                 extraPhones: document.getElementById('storeExtraPhonesField').value.trim(),
                 address: document.getElementById('storeAddressField').value.trim(),
+                workingHours: document.getElementById('storeWorkingHoursField').value,
                 description: document.getElementById('storeDescField').value.trim(),
                 products: draftStoreProducts
             };
@@ -1978,6 +1922,7 @@
             document.getElementById('detailStoreFoundedBadge').textContent = `تأسست عام ${store.foundedYear} (${age} سنة خبرة)`;
             document.getElementById('detailStoreName').textContent = store.name;
             document.getElementById('detailStoreAddress').textContent = `📍 العنوان: ${store.address}`;
+            document.getElementById('detailStoreHours').textContent = `🕒 مواعيد العمل: ${store.workingHours || 'صباحي ومسائي (9 ص - 12 ص)'}`;
             document.getElementById('detailStorePhones').textContent = `📱 محفظة/إنستاباي: ${store.walletPhone || '-'} | أرقام إضافية: ${store.extraPhones || '-'}`;
             document.getElementById('detailStoreDesc').textContent = store.description || 'مرحباً بكم في منشأتنا في محافظة قنا.';
 
