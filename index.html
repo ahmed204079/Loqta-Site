@@ -730,7 +730,7 @@
                 </p>
                 <div class="hero-buttons">
                     <button id="heroRegisterStoreBtn" type="button" class="btn btn-gold">🏪 سجل محلك أو مطعمك الآن</button>
-                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن كل معروضاتك هنا (من 10 ج)</button>
+                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن عرضك (من 10 ج)</button>
                     <button id="heroDriverApplyBtn" type="button" class="btn btn-success hidden">🛵 تسجيل مندوب دليفري</button>
                 </div>
             </div>
@@ -1385,9 +1385,36 @@
         const ADMIN_PASSWORDS = ["loqta2026", "admin123", "ahmed204079"];
 
         const CATEGORY_ICONS = [
-            "🏪", "🍽️", "☕", "🍔", "🍕", "🍗", "🥐", "🍰", "🛒", "💊",
-            "👕", "👗", "👟", "📱", "💻", "🔌", "🛋️", "🚗", "🏥", "💇",
-            "📚", "🏋️", "🧸", "💍", "🌸", "📦", "🛵", "🏦", "🛠️", "🎁"
+            { icon: "🏪", label: "متجر / محل عام" },
+            { icon: "🍽️", label: "مطاعم ومشويات" },
+            { icon: "☕", label: "كافيه ومقهى" },
+            { icon: "🍔", label: "برجر وسندوتشات" },
+            { icon: "🍕", label: "بيتزا وفطائر" },
+            { icon: "🍗", label: "فراخ ومأكولات سريعة" },
+            { icon: "🥐", label: "مخبوزات ومعجنات" },
+            { icon: "🍰", label: "حلويات وكنافة وتورت" },
+            { icon: "🛒", label: "سوبر ماركت وبقالة" },
+            { icon: "💊", label: "صيدليات ومستلزمات طبية" },
+            { icon: "👕", label: "ملابس رجالي وحريمي" },
+            { icon: "👗", label: "أزياء وفساتين" },
+            { icon: "👟", label: "أحذية وحقائب" },
+            { icon: "📱", label: "موبايلات وإكسسواراتها" },
+            { icon: "💻", label: "كمبيوتر ولابتوب وصيانة" },
+            { icon: "🔌", label: "أجهزة كهربائية وإلكترونيات" },
+            { icon: "🛋️", label: "أثاث ومفروشات وديكور" },
+            { icon: "🚗", label: "سيارات وقطع غيار" },
+            { icon: "🏥", label: "عيادات ومراكز طبية" },
+            { icon: "💇", label: "كوافير وصالون تجميل" },
+            { icon: "📚", label: "مكتبات وأدوات مدرسية" },
+            { icon: "🏋️", label: "جيم ولياقة بدنية" },
+            { icon: "🧸", label: "ألعاب أطفال" },
+            { icon: "💍", label: "مجوهرات وإكسسوارات" },
+            { icon: "🌸", label: "هدايا وورود" },
+            { icon: "📦", label: "شحن وتخزين" },
+            { icon: "🛵", label: "توصيل ودليفري" },
+            { icon: "🏦", label: "خدمات مالية وتحويلات" },
+            { icon: "🛠️", label: "صيانة وحرف فنية" },
+            { icon: "🎁", label: "عروض وهدايا موسمية" }
         ];
 
         const DEFAULT_CATEGORIES = [
@@ -2078,11 +2105,14 @@
 
         function populateIconComboBox() {
             const sel = document.getElementById("newCategoryIconSelect");
-            sel.innerHTML = CATEGORY_ICONS.map((ic) => `<option value="${ic}">${ic} أيقونة قسم</option>`).join("");
+            sel.innerHTML = CATEGORY_ICONS.map((item) => `<option value="${item.icon}">${item.icon} ${item.label}</option>`).join("");
             const prev = document.getElementById("categoryIconPreviewBox");
-            sel.addEventListener("change", () => {
-                prev.textContent = sel.value;
-            });
+            const updatePreview = () => {
+                const chosen = CATEGORY_ICONS.find((i) => i.icon === sel.value) || CATEGORY_ICONS[0];
+                prev.innerHTML = `<div style="font-size:32px; line-height:1.2;">${chosen.icon}</div><div style="font-size:13px; font-weight:800; color:#1e293b; margin-top:4px;">${chosen.label}</div>`;
+            };
+            updatePreview();
+            sel.addEventListener("change", updatePreview);
         }
 
         function renderDriversModal() {
