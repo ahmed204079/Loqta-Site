@@ -217,7 +217,7 @@
                         🏪 سجل محلك الآن مجاناً
                     </button>
                     <button onclick="openCreateAdModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition">
-                        📢 أعلن عن منتجاتك هنا بداً (من 10ج)
+                        📢 أعلن عن عرضك (من 10ج)
                     </button>
                 </div>
             </div>
@@ -416,6 +416,70 @@
                             <option value="فترة مسائية فقط (4 م - 2 ص)">🌙 فترة مسائية فقط (4 م - 2 ص)</option>
                             <option value="طوال أيام الأسبوع (10 ص - 11 م)">📅 طوال أيام الأسبوع (10 ص - 11 م)</option>
                         </select>
+                    </div>
+                </div>
+
+                <button type="submit" id="merchantSubmitBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+                    دخول مالك المحل
+                </button>
+            </form>
+
+            <!-- C. Site Owner / Designer Login Form -->
+            <form id="designerAuthForm" onsubmit="handleDesignerLogin(event)" class="hidden space-y-3.5">
+                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs text-indigo-900">
+                    🛡️ <strong>بوابة إدارة المنصة:</strong> مخصصة لمالك الموقع والمصمم فقط لإدارة الأقسام الرئيسية، تفعيل حسابات المحلات، واعتماد الإعلانات المبوبة.
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني أو رقم الهاتف *</label>
+                    <input type="text" id="designerIdentifierInput" required placeholder="أدخل البريد الإلكتروني أو رقم الهاتف" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور *</label>
+                    <input type="password" id="designerPasswordInput" required placeholder="••••••••••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm" dir="ltr">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+                    تسجيل الدخول كمالك الموقع
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Store & Products Editor Modal (Merchant / Designer) -->
+    <div id="storeEditorModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl animate-fade-in my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div>
+                    <h3 id="storeEditorModalTitle" class="text-lg font-black text-slate-900">✏️ إدارة بيانات المحل والمنتجات</h3>
+                    <p class="text-xs text-slate-500">أضف أو عدّل بيانات محلك والمنتجات المعروضة والكمية المتاحة</p>
+                </div>
+                <button type="button" onclick="closeStoreEditorModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            </div>
+
+            <form onsubmit="handleSaveStoreForm(event)" class="space-y-4">
+                <input type="hidden" id="editStoreIdInput">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم المحل / المنشأة *</label>
+                        <input type="text" id="storeNameField" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">القسم الرئيسي *</label>
+                        <select id="storeCategoryField" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none"></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">سنة التأسيس *</label>
+                        <input type="number" id="storeFoundedField" required min="1950" max="2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم المحفظة / إنستاباي *</label>
+                        <input type="tel" id="storeWalletPhoneField" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">أرقام إضافية للتواصل</label>
+                        <input type="text" id="storeExtraPhonesField" placeholder="011xxx / 012xxx" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" dir="ltr">
                     </div>
                 </div>
 
@@ -657,6 +721,68 @@
 
     <!-- Toast Notification -->
     <div id="toastNotification" class="fixed bottom-5 left-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl border border-slate-700"></div>
+
+    <!-- 2. Add Main Category Modal (Designer Only) -->
+    <div id="addCategoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div>
+                    <h3 class="text-lg font-black text-slate-900">➕ إضافة قسم رئيسي جديد</h3>
+                    <p class="text-xs text-slate-500">اكتب اسم القسم واختر الأيقونة المناسبة من القائمة</p>
+                </div>
+                <button type="button" onclick="closeAddCategoryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            </div>
+            <form onsubmit="handleAddCategorySubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم القسم الرئيسي *</label>
+                    <input type="text" id="newCatNameInput" required placeholder="مثال: صيدليات، موبايلات، سوبر ماركت..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اختر أيقونة القسم *</label>
+                    <select id="newCatIconSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm bg-white font-bold">
+                        <option value="🍽️">🍽️ مطاعم ومشويات</option>
+                        <option value="☕">☕ كافيهات ومشروبات</option>
+                        <option value="🍰">🍰 حلويات ومخابز</option>
+                        <option value="🛒">🛒 سوبر ماركت وبقالة</option>
+                        <option value="🥬">🥬 خضار وفاكهة وعطارة</option>
+                        <option value="🥩">🥩 جزارة ودواجن وأسماك</option>
+                        <option value="👕">👕 ملابس رجالي وشبابي</option>
+                        <option value="👗">👗 ملابس حريمي وعبايات</option>
+                        <option value="👶">👶 ملابس ومستلزمات أطفال</option>
+                        <option value="👟">👟 أحذية وشنط</option>
+                        <option value="💍">💍 ذهب ومجوهرات وإكسسوارات</option>
+                        <option value="💄">💄 مستحضرات تجميل وعطور</option>
+                        <option value="💇">💇 صالونات حلاقة وتجميل</option>
+                        <option value="💊">💊 صيدليات ومستلزمات طبية</option>
+                        <option value="🏥">🏥 عيادات ومراكز طبية ومعامل</option>
+                        <option value="👓">👓 نظارات وبصريات</option>
+                        <option value="📱">📱 موبايلات وإكسسوارات هواتف</option>
+                        <option value="💻">💻 كمبيوتر ولابتوب وصيانة</option>
+                        <option value="🔌">🔌 أجهزة كهربائية ومنزلية</option>
+                        <option value="🛋️">🛋️ أثاث ومفروشات وديكور</option>
+                        <option value="🏠">🏠 أدوات منزلية ومطابخ</option>
+                        <option value="🛠️">🛠️ عدد وأدوات ومواد بناء</option>
+                        <option value="🚗">🚗 سيارات وقطع غيار وصيانة</option>
+                        <option value="📚">📚 مكتبات وأدوات مدرسية</option>
+                        <option value="🎁">🎁 هدايا وألعاب أطفال</option>
+                        <option value="🏋️">🏋️ جيم وأدوات رياضية</option>
+                        <option value="🐾">🐾 طيور وحيوانات أليفة</option>
+                        <option value="🧼">🧼 منظفات وورقيات</option>
+                        <option value="✈️">✈️ سياحة وسفر وحج وعمرة</option>
+                        <option value="🏪">🏪 متجر عام / منشأة متنوعة</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow transition">
+                        ✅ حفظ وإضافة القسم
+                    </button>
+                    <button type="button" onclick="closeAddCategoryModal()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- 7. Delete Store Confirmation Modal -->
     <div id="deleteStoreModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1495,6 +1621,8 @@
         // Designer Admin Actions
         window.openAddCategoryModal = function() {
             if (state.session.role !== 'designer') return;
+            document.getElementById('newCatNameInput').value = '';
+            document.getElementById('newCatIconSelect').selectedIndex = 0;
             document.getElementById('addCategoryModal').classList.remove('hidden');
         };
 
@@ -1506,7 +1634,7 @@
             e.preventDefault();
             if (state.session.role !== 'designer') return;
             const name = document.getElementById('newCatNameInput').value.trim();
-            const icon = document.getElementById('newCatIconInput').value.trim() || '🏪';
+            const icon = document.getElementById('newCatIconSelect').value || '🏪';
             if (!name) return;
 
             state.categories.push({
@@ -1518,7 +1646,7 @@
             saveLocalState(true);
             closeAddCategoryModal();
             renderAll();
-            showToast(`تمت إضافة قسم "${name}" بنجاح`, 'success');
+            showToast(`تمت إضافة قسم "${icon} ${name}" بنجاح`, 'success');
         };
 
         window.deleteMainCategory = function(catId) {
