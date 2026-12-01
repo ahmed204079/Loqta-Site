@@ -506,8 +506,8 @@
 
                     <!-- Add New Item Row -->
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-white p-3 rounded-xl border border-slate-200">
-                        <div class="sm:col-span-4">
-                            <input type="text" id="draftItemName" placeholder="اسم المنتج / الوجبة / القطعة" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs outline-none">
+                        <div class="sm:col-span-3">
+                            <input type="text" id="draftItemName" placeholder="اسم المنتج / الصنف" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs outline-none">
                         </div>
                         <div class="sm:col-span-2">
                             <input type="number" id="draftItemOldPrice" oninput="updateDraftDiscountPreview()" placeholder="السعر القديم" min="1" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs outline-none">
@@ -515,16 +515,28 @@
                         <div class="sm:col-span-2">
                             <input type="number" id="draftItemNewPrice" oninput="updateDraftDiscountPreview()" placeholder="بعد الخصم" min="1" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs outline-none">
                         </div>
-                        <div class="sm:col-span-2 flex items-center justify-center">
-                            <span id="draftDiscountBadge" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-1.5 rounded-lg w-full text-center">خصم 0%</span>
+                        <div class="sm:col-span-2">
+                            <input type="number" id="draftItemStock" placeholder="الكمية المتاحة" min="0" value="10" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs outline-none">
+                        </div>
+                        <div class="sm:col-span-1 flex items-center justify-center">
+                            <span id="draftDiscountBadge" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-1.5 rounded-lg w-full text-center">0%</span>
                         </div>
                         <div class="sm:col-span-2">
                             <button type="button" onclick="addDraftProductItem()" class="w-full h-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg transition">
                                 + إضافة
                             </button>
                         </div>
-                        <div class="sm:col-span-12">
-                            <input type="url" id="draftItemImage" placeholder="رابط صورة المنتج (اختياري - سيتم وضع صورة تلقائية عند الترك فارغاً)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs outline-none" dir="ltr">
+                        <div class="sm:col-span-12 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                            <label class="cursor-pointer bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 shrink-0 transition">
+                                <span>📷 رفع صورة من الهاتف / الكمبيوتر</span>
+                                <input type="file" id="draftItemFileInput" accept="image/*" onchange="handleDraftImageUpload(event)" class="hidden">
+                            </label>
+                            <input type="text" id="draftItemImage" placeholder="أو الصق رابط صورة المنتج هنا (اختياري)" class="flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs outline-none" dir="ltr">
+                            <div id="draftImagePreviewWrap" class="hidden items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg shrink-0">
+                                <img id="draftImagePreview" src="" alt="معاينة" class="w-7 h-7 rounded object-cover">
+                                <span class="text-[11px] font-bold text-emerald-700">تم اختيار الصورة ✓</span>
+                                <button type="button" onclick="clearDraftImage()" class="text-rose-600 font-bold text-xs px-1">✕</button>
+                            </div>
                         </div>
                     </div>
 
@@ -752,8 +764,8 @@
                     extraPhones: '01112345678 / 01212345678',
                     description: 'أشهى المشويات والطواجن الصعيدية الأصيلة في قلب مدينة قنا مع خدمة التوصيل السريع.',
                     products: [
-                        { id: 'p_101', name: 'وجبة كباب وكفتة مشكل (كيلو)', oldPrice: 650, newPrice: 520, image: 'https://placehold.co/400x260/1e293b/f8fafc?text=مشويات+النيل' },
-                        { id: 'p_102', name: 'نصف فرخة مشوية على الفحم + أرز', oldPrice: 220, newPrice: 175, image: 'https://placehold.co/400x260/0f172a/fbbf24?text=فراخ+مشوية' }
+                        { id: 'p_101', name: 'وجبة كباب وكفتة مشكل (كيلو)', oldPrice: 650, newPrice: 520, stock: 15, image: 'https://placehold.co/400x260/1e293b/f8fafc?text=مشويات+النيل' },
+                        { id: 'p_102', name: 'نصف فرخة مشوية على الفحم + أرز', oldPrice: 220, newPrice: 175, stock: 25, image: 'https://placehold.co/400x260/0f172a/fbbf24?text=فراخ+مشوية' }
                     ]
                 },
                 {
@@ -767,8 +779,8 @@
                     extraPhones: '01099887766',
                     description: 'تشكيلة راقية من الملابس الرجالي والشبابي بأجود الخامات وأفضل الأسعار لأهالي قنا.',
                     products: [
-                        { id: 'p_201', name: 'طقم كاجوال رجالي كامل', oldPrice: 1200, newPrice: 890, image: 'https://placehold.co/400x260/312e81/ffffff?text=أزياء+قنا' },
-                        { id: 'p_202', name: 'قميص قطن مصري فاخر', oldPrice: 480, newPrice: 350, image: 'https://placehold.co/400x260/1e1b4b/38bdf8?text=قميص+قطن' }
+                        { id: 'p_201', name: 'طقم كاجوال رجالي كامل', oldPrice: 1200, newPrice: 890, stock: 8, image: 'https://placehold.co/400x260/312e81/ffffff?text=أزياء+قنا' },
+                        { id: 'p_202', name: 'قميص قطن مصري فاخر', oldPrice: 480, newPrice: 350, stock: 20, image: 'https://placehold.co/400x260/1e1b4b/38bdf8?text=قميص+قطن' }
                     ]
                 },
                 {
@@ -782,7 +794,7 @@
                     extraPhones: '01554433221',
                     description: 'جلسات عائلية وشبابية هادئة مع أجود أنواع القهوة والمشروبات الطازجة والحلويات.',
                     products: [
-                        { id: 'p_301', name: 'بوكس قهوة ووافل نوتيلا لشخصين', oldPrice: 240, newPrice: 180, image: 'https://placehold.co/400x260/451a03/fde68a?text=كافيه+قنا' }
+                        { id: 'p_301', name: 'بوكس قهوة ووافل نوتيلا لشخصين', oldPrice: 240, newPrice: 180, stock: 12, image: 'https://placehold.co/400x260/451a03/fde68a?text=كافيه+قنا' }
                     ]
                 },
                 {
@@ -796,8 +808,8 @@
                     extraPhones: '01022334455',
                     description: 'وكيل معتمد لكبرى ماركات الأجهزة المنزلية والكهربائية وتجهيز العرائس في قنا.',
                     products: [
-                        { id: 'p_401', name: 'شاشة سمارت 50 بوصة 4K', oldPrice: 16500, newPrice: 14200, image: 'https://placehold.co/400x260/0f172a/34d399?text=شاشة+4K' },
-                        { id: 'p_402', name: 'خلاط ومحضرة طعام 1000 وات', oldPrice: 2800, newPrice: 2150, image: 'https://placehold.co/400x260/1e293b/60a5fa?text=أجهزة+منزلية' }
+                        { id: 'p_401', name: 'شاشة سمارت 50 بوصة 4K', oldPrice: 16500, newPrice: 14200, stock: 5, image: 'https://placehold.co/400x260/0f172a/34d399?text=شاشة+4K' },
+                        { id: 'p_402', name: 'خلاط ومحضرة طعام 1000 وات', oldPrice: 2800, newPrice: 2150, stock: 9, image: 'https://placehold.co/400x260/1e293b/60a5fa?text=أجهزة+منزلية' }
                     ]
                 }
             ],
@@ -1154,6 +1166,8 @@
                                 <p class="text-xs font-extrabold text-slate-800">🏷️ أبرز المعروضات والخصومات:</p>
                                 ${previewProducts.map(prod => {
                                     const disc = calcDiscountPercent(prod.oldPrice, prod.newPrice);
+                                    const stock = typeof prod.stock === 'number' ? prod.stock : 10;
+                                    const isOut = stock <= 0;
                                     return `
                                         <div class="flex items-center gap-3 p-2.5 rounded-2xl border border-slate-100 bg-slate-50/70">
                                             <img src="${prod.image || 'https://placehold.co/120x120/1e293b/ffffff?text=Loqta'}" onerror="this.src='https://placehold.co/120x120/1e293b/ffffff?text=Loqta'" alt="${prod.name}" class="w-14 h-14 rounded-xl object-cover shrink-0">
@@ -1164,9 +1178,12 @@
                                                     ${prod.oldPrice > prod.newPrice ? `<span class="text-[11px] text-slate-400 line-through">${prod.oldPrice} ج</span>` : ''}
                                                     ${disc > 0 ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded-md">خصم ${disc}%</span>` : ''}
                                                 </div>
+                                                <p class="text-[11px] mt-1 font-bold ${isOut ? 'text-rose-600' : 'text-slate-600'}">
+                                                    📦 ${isOut ? 'نفدت الكمية حالياً' : `الكمية المتاحة: ${stock} قطعة`}
+                                                </p>
                                             </div>
-                                            <button onclick="addToCart('${store.id}', '${prod.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0 transition">
-                                                + السلة
+                                            <button onclick="addToCart('${store.id}', '${prod.id}')" ${isOut ? 'disabled' : ''} class="${isOut ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white'} text-xs font-bold px-3 py-2 rounded-xl shrink-0 transition">
+                                                ${isOut ? 'نفد' : '+ السلة'}
                                             </button>
                                         </div>
                                     `;
@@ -1588,13 +1605,62 @@
             const oldP = parseFloat(document.getElementById('draftItemOldPrice').value) || 0;
             const newP = parseFloat(document.getElementById('draftItemNewPrice').value) || 0;
             const disc = calcDiscountPercent(oldP, newP);
-            document.getElementById('draftDiscountBadge').textContent = `خصم ${disc}%`;
+            document.getElementById('draftDiscountBadge').textContent = `${disc}%`;
+        };
+
+        // رفع وضغط الصورة من معرض الهاتف أو الكمبيوتر
+        window.handleDraftImageUpload = function(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 480;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    document.getElementById('draftItemImage').value = compressedDataUrl;
+                    document.getElementById('draftImagePreview').src = compressedDataUrl;
+                    const wrap = document.getElementById('draftImagePreviewWrap');
+                    wrap.classList.remove('hidden');
+                    wrap.classList.add('flex');
+                    showToast('تم تحميل وضغط صورة المنتج بنجاح 📷', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearDraftImage = function() {
+            document.getElementById('draftItemImage').value = '';
+            document.getElementById('draftItemFileInput').value = '';
+            const wrap = document.getElementById('draftImagePreviewWrap');
+            wrap.classList.add('hidden');
+            wrap.classList.remove('flex');
         };
 
         window.addDraftProductItem = function() {
             const name = document.getElementById('draftItemName').value.trim();
             const oldPrice = parseFloat(document.getElementById('draftItemOldPrice').value) || 0;
             const newPrice = parseFloat(document.getElementById('draftItemNewPrice').value) || 0;
+            const stock = Math.max(0, parseInt(document.getElementById('draftItemStock').value, 10) || 0);
             const image = document.getElementById('draftItemImage').value.trim() || `https://placehold.co/400x260/1e293b/ffffff?text=${encodeURIComponent(name || 'منتج')}`;
 
             if (!name || newPrice <= 0) {
@@ -1607,15 +1673,22 @@
                 name,
                 oldPrice: oldPrice > newPrice ? oldPrice : newPrice,
                 newPrice,
+                stock,
                 image
             });
 
             document.getElementById('draftItemName').value = '';
             document.getElementById('draftItemOldPrice').value = '';
             document.getElementById('draftItemNewPrice').value = '';
-            document.getElementById('draftItemImage').value = '';
-            document.getElementById('draftDiscountBadge').textContent = 'خصم 0%';
+            document.getElementById('draftItemStock').value = '10';
+            clearDraftImage();
+            document.getElementById('draftDiscountBadge').textContent = '0%';
             renderDraftItemsList();
+        };
+
+        window.updateDraftProductStock = function(idx, val) {
+            if (!draftStoreProducts[idx]) return;
+            draftStoreProducts[idx].stock = Math.max(0, parseInt(val, 10) || 0);
         };
 
         window.removeDraftProductItem = function(idx) {
@@ -1631,15 +1704,22 @@
             }
             list.innerHTML = draftStoreProducts.map((p, idx) => {
                 const disc = calcDiscountPercent(p.oldPrice, p.newPrice);
+                const stock = typeof p.stock === 'number' ? p.stock : 10;
                 return `
-                    <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 text-xs">
                         <div>
                             <span class="font-bold text-slate-900">${p.name}</span>
                             <span class="mr-2 text-emerald-700 font-black">${p.newPrice} ج</span>
                             <span class="text-slate-400 line-through">${p.oldPrice} ج</span>
                             <span class="mr-1 text-rose-600 font-bold">(-${disc}%)</span>
                         </div>
-                        <button type="button" onclick="removeDraftProductItem(${idx})" class="text-rose-600 font-bold hover:underline">حذف</button>
+                        <div class="flex items-center gap-2">
+                            <label class="flex items-center gap-1 text-[11px] font-bold text-slate-600">
+                                <span>📦 الكمية:</span>
+                                <input type="number" min="0" value="${stock}" onchange="updateDraftProductStock(${idx}, this.value)" class="w-14 px-1.5 py-1 rounded-lg border border-slate-300 text-center font-bold text-slate-900 outline-none">
+                            </label>
+                            <button type="button" onclick="removeDraftProductItem(${idx})" class="text-rose-600 font-bold hover:underline">حذف</button>
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -1773,6 +1853,8 @@
             const grid = document.getElementById('detailStoreProductsGrid');
             grid.innerHTML = (store.products || []).map(prod => {
                 const disc = calcDiscountPercent(prod.oldPrice, prod.newPrice);
+                const stock = typeof prod.stock === 'number' ? prod.stock : 10;
+                const isOut = stock <= 0;
                 return `
                     <div class="border border-slate-200 rounded-2xl p-3 flex gap-3 items-center bg-slate-50">
                         <img src="${prod.image}" onerror="this.src='https://placehold.co/150x150/1e293b/ffffff?text=Loqta'" alt="${prod.name}" class="w-20 h-20 rounded-xl object-cover shrink-0">
@@ -1782,9 +1864,14 @@
                                 <span class="text-base font-black text-emerald-700">${prod.newPrice} ج</span>
                                 ${prod.oldPrice > prod.newPrice ? `<span class="text-xs text-slate-400 line-through">${prod.oldPrice} ج</span>` : ''}
                             </div>
-                            ${disc > 0 ? `<span class="inline-block mt-1 text-[11px] font-extrabold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">خصم ${disc}%</span>` : ''}
-                            <button onclick="addToCart('${store.id}', '${prod.id}')" class="mt-2 w-full py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                                🛒 أضف للسلة
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                ${disc > 0 ? `<span class="text-[11px] font-extrabold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">خصم ${disc}%</span>` : ''}
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isOut ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-800'}">
+                                    📦 ${isOut ? 'نفدت الكمية' : `المتاح: ${stock}`}
+                                </span>
+                            </div>
+                            <button onclick="addToCart('${store.id}', '${prod.id}')" ${isOut ? 'disabled' : ''} class="mt-2 w-full py-1.5 rounded-xl ${isOut ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white'} text-xs font-bold transition">
+                                ${isOut ? 'نفدت الكمية' : '🛒 أضف للسلة'}
                             </button>
                         </div>
                     </div>
@@ -1814,8 +1901,18 @@
             const prod = (store.products || []).find(p => p.id === productId);
             if (!prod) return;
 
+            const availableStock = typeof prod.stock === 'number' ? prod.stock : 10;
+            if (availableStock <= 0) {
+                showToast('عذراً، نفدت الكمية المتاحة من هذا الصنف!', 'error');
+                return;
+            }
+
             const existing = state.cart.find(c => c.productId === productId);
             if (existing) {
+                if (existing.qty >= availableStock) {
+                    showToast(`الحد الأقصى المتاح من "${prod.name}" هو ${availableStock} فقط!`, 'error');
+                    return;
+                }
                 existing.qty += 1;
             } else {
                 state.cart.push({
@@ -1836,6 +1933,18 @@
         window.updateCartQty = function(productId, delta) {
             const idx = state.cart.findIndex(c => c.productId === productId);
             if (idx === -1) return;
+
+            if (delta > 0) {
+                const item = state.cart[idx];
+                const store = state.stores.find(s => s.id === item.storeId);
+                const prod = store ? (store.products || []).find(p => p.id === productId) : null;
+                const availableStock = prod && typeof prod.stock === 'number' ? prod.stock : 99;
+                if (item.qty >= availableStock) {
+                    showToast(`الكمية المتاحة في المحل هي ${availableStock} فقط!`, 'error');
+                    return;
+                }
+            }
+
             state.cart[idx].qty += delta;
             if (state.cart[idx].qty <= 0) {
                 state.cart.splice(idx, 1);
@@ -1859,13 +1968,24 @@
                 return;
             }
 
+            // خصم الكمية المباعة من مخزون المحلات تلقائياً
+            state.cart.forEach(item => {
+                const store = state.stores.find(s => s.id === item.storeId);
+                if (store && store.products) {
+                    const prod = store.products.find(p => p.id === item.productId);
+                    if (prod && typeof prod.stock === 'number') {
+                        prod.stock = Math.max(0, prod.stock - item.qty);
+                    }
+                }
+            });
+
             if (state.session.role === 'customer') {
                 state.session.points = (state.session.points || 0) + 50;
             }
 
             const payNames = { cod: 'الدفع عند الاستلام', wallet: 'المحفظة الإلكترونية / إنستاباي', visa: 'البطاقة البنكية / فيزا' };
             state.cart = [];
-            saveLocalState(false);
+            saveLocalState(true);
             closeCartDrawer();
             renderAll();
             showToast(`تم إرسال طلبك بنجاح يا ${name} (${payNames[payMethod]})! 🎉`, 'success');
