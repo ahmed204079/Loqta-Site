@@ -673,7 +673,7 @@
             </div>
             <div class="top-actions">
                 <button id="installAppBtn" type="button" class="btn btn-gold btn-sm">📲 تثبيت التطبيق</button>
-                <button id="openDriversAppBtn" type="button" class="btn btn-success btn-sm">🛵 أبلكيشن المناديب (<span id="driversHeaderCount">0</span>)</button>
+                <button id="openDriversAppBtn" type="button" class="btn btn-success btn-sm hidden">🛵 أبلكيشن المناديب (<span id="driversHeaderCount">0</span>)</button>
                 <button id="quickAdminBtn" type="button" class="btn btn-outline btn-sm">🛡️ دخول الإدارة</button>
             </div>
         </div>
@@ -713,8 +713,8 @@
                 </p>
                 <div class="hero-buttons">
                     <button id="heroRegisterStoreBtn" type="button" class="btn btn-gold">🏪 سجل محلك أو مطعمك الآن</button>
-                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن عروضك هنا (من 10 ج)</button>
-                    <button id="heroDriverApplyBtn" type="button" class="btn btn-success">🛵 تسجيل مندوب دليفري</button>
+                    <button id="heroPostAdBtn" type="button" class="btn btn-outline">📣 أعلن عن عرضك (من 10 ج)</button>
+                    <button id="heroDriverApplyBtn" type="button" class="btn btn-success hidden">🛵 تسجيل مندوب دليفري</button>
                 </div>
             </div>
 
@@ -1660,17 +1660,8 @@
                     const choice = await deferredInstallPrompt.userChoice;
                     if (choice.outcome === "accepted") {
                         showToast("تم تثبيت تطبيق لقطة Loqta على جهازك بنجاح!");
-                    }
-                    deferredInstallPrompt = null;
-                } else {
-                    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-                    if (isIOS) {
-                        showToast("على آيفون (Safari): اضغط زر المشاركة ⬆️ ثم اختر «إضافة إلى الشاشة الرئيسية».");
-                    } else {
-                        showToast("من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
-                    }
-                }
-            });
+        function canAccessDriversApp() {
+            return state.currentRole === "admin" || state.currentRole === "merchant";
         }
 
         function renderCountersAndSession() {
@@ -1680,6 +1671,15 @@
             document.getElementById("deliveryStoresCounter").textContent = deliveryCount.toLocaleString("ar-EG");
             document.getElementById("driversHeaderCount").textContent = state.drivers.length;
             document.getElementById("cartCount").textContent = state.cart.reduce((sum, item) => sum + item.qty, 0);
+
+            const canUseDrivers = canAccessDriversApp();
+            const topDriversBtn = document.getElementById("openDriversAppBtn");
+            const heroDriversBtn = document.getElementById("heroDriverApplyBtn");
+            topDriversBtn.classList.toggle("hidden", !canUseDrivers);
+            heroDriversBtn.classList.toggle("hidden", !canUseDrivers);
+            if (!canUseDrivers) {
+                document.getElementById("driversModal").classList.add("hidden");
+            }
 
             const sessionBadge = document.getElementById("activeSessionBadge");
             const adminPanel = document.getElementById("adminPanel");
@@ -2012,6 +2012,11 @@
         }
 
         function renderDriversModal() {
+            if (!canAccessDriversApp()) {
+                document.getElementById("driversModal").classList.add("hidden");
+                return;
+            }
+
             const drvStoreSel = document.getElementById("drvStoreSelect");
             drvStoreSel.innerHTML = `<option value="loqta-general">مندوب حر — منصة لقطة قنا</option>` +
                 state.stores.map((s) => `<option value="${s.id}">${s.name} (${s.address})</option>`).join("");
@@ -2472,13 +2477,13 @@
                 document.getElementById("ratingItemNameInput").value = "";
 
                 await syncToCloud();
-                renderAll();
-                window.__openStoreDetail(store.id);
-                showToast("تم إرسال تقييمك بالنجوم وإشعار صاحب المحل فوراً!");
-            });
-
-            // أبلكيشن مناديب الدليفري (البطاقة وش وضهر + الرخصة وش وضهر)
+            // أبلكيشن مناديب الدليفري (البطاقة وش وضهر + الرخصة وش وضهر) — لمالك الموقع وصاحب المحل فقط
             function openDriversModal() {
+                if (!canAccessDriversApp()) {
+                    document.getElementById("driversModal").classList.add("hidden");
+                    showToast("أبلكيشن المناديب متاح فقط لمالك الموقع وأصحاب المحلات.");
+                    return;
+                }
                 renderDriversModal();
                 document.getElementById("driversModal").classList.remove("hidden");
             }
@@ -2506,6 +2511,10 @@
 
             document.getElementById("driverRegisterForm").addEventListener("submit", async (e) => {
                 e.preventDefault();
+                if (!canAccessDriversApp()) {
+                    showToast("غير مسموح للزبائن بتسجيل مناديب الدليفري");
+                    return;
+                }
                 const fullName = document.getElementById("drvFullName").value.trim();
                 const nationalId = document.getElementById("drvNationalId").value.trim();
                 const phone = document.getElementById("drvPhone").value.trim();
