@@ -435,7 +435,7 @@
 
             <form id="customerLoginForm">
                 <div class="form-group">
-                    <label class="form-label">* اسم الزبون</label>
+                    <label class="form-label">* اسم الزائر</label>
                     <input id="custNameInput" type="text" class="form-control" required placeholder="مثال: محمود أحمد - قنا">
                 </div>
                 <div class="form-group">
@@ -446,7 +446,7 @@
                     <label class="form-label">* العنوان بالتفصيل في قنا (للتوصيل)</label>
                     <input id="custAddressInput" type="text" class="form-control" required placeholder="الحي / الشارع / علامة مميزة">
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;">دخول وتفعيل حساب الزبون (+25 نقطة ولاء)</button>
+                <button type="submit" class="btn btn-primary" style="width:100%;">دخول وتفعيل حساب الزائر (+25 نقطة ولاء)</button>
             </form>
 
             <div id="merchantAuthContainer" class="hidden">
@@ -581,7 +581,7 @@
                 <form id="ratingSubmitForm">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="form-label">اسمك (أو زبون لقطة)</label>
+                            <label class="form-label">اسمك (أو زائر لقطة)</label>
                             <input id="raterNameInput" type="text" class="form-control" placeholder="مثال: كريم حسن - قنا">
                         </div>
                         <div class="form-group">
@@ -2148,7 +2148,7 @@
             box.innerHTML = list.length ? list.map((r) => `
                 <div class="list-item-box">
                     <div>
-                        <strong style="font-size:12px;">${r.rater || "زبون لقطة"}</strong>
+                        <strong style="font-size:12px;">${r.rater || "زائر لقطة"}</strong>
                         <span class="tag amber">${"★".repeat(Number(r.stars) || 5)}</span>
                         <span class="tag">${r.stage || ""}</span>
                         ${r.itemName ? `<span class="tag purple">صنف: ${r.itemName}</span>` : ""}
@@ -2753,7 +2753,7 @@
                 const disc = calcDiscountInfo(p, old);
                 const el = document.getElementById(badgeId);
                 if (disc.hasDiscount) {
-                    el.textContent = `🔥 نسبة الخصم: ${disc.percent}% (الزبون يوفّر ${disc.saved} ج)`;
+                    el.textContent = `🔥 نسبة الخصم: ${disc.percent}% (الزائر يوفّر ${disc.saved} ج)`;
                     el.classList.remove("hidden");
                 } else {
                     el.classList.add("hidden");
@@ -2874,7 +2874,7 @@
                 const store = state.stores.find((s) => s.id === state.activeDetailStoreId);
                 if (!store) return;
 
-                const rater = document.getElementById("raterNameInput").value.trim() || state.customer?.name || "زبون لقطة";
+                const rater = document.getElementById("raterNameInput").value.trim() || state.customer?.name || "زائر لقطة";
                 const [targetType, itemName] = document.getElementById("ratingTargetSelect").value.split("::");
                 const stage = document.getElementById("ratingStageSelect").value;
                 const comment = document.getElementById("ratingCommentInput").value.trim();
