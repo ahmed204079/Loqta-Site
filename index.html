@@ -37,6 +37,9 @@
         .search-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
         .search-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; pointer-events: none; }
         .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .cloud-status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; white-space: nowrap; }
+        .cloud-status-pill.offline { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+        .cloud-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
 
         /* الأزرار */
         .btn { border: none; border-radius: 12px; padding: 9px 15px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.18s; text-decoration: none; }
@@ -100,7 +103,10 @@
         .mini-prod-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; }
         .mini-prod-row:last-child { border-bottom: none; }
         .mini-prod-thumb { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; border: 1px solid #cbd5e1; flex-shrink: 0; }
-        .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .store-contact-strip { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 9px 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+        .store-phone-display { font-size: 13px; font-weight: 900; color: var(--text); direction: ltr; unicode-bidi: embed; }
+        .store-contact-btns { display: flex; align-items: center; gap: 6px; }
+        .card-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
 
         /* لوحات التحكم */
         .panel-card { background: #fff; border-radius: 24px; border: 2px solid #cbd5e1; padding: 20px; margin: 20px auto; box-shadow: 0 10px 28px rgba(15,23,42,0.06); }
@@ -157,6 +163,10 @@
             </div>
 
             <div class="nav-actions">
+                <span id="headerCloudStatus" class="cloud-status-pill" title="حالة الاتصال بقاعدة البيانات السحابية">
+                    <span class="cloud-dot"></span>
+                    <span id="headerCloudStatusText">جاري فحص السحابة...</span>
+                </span>
                 <span id="customerBadge" class="tag green hidden"></span>
                 <button id="openAuthModalBtn" type="button" class="btn btn-primary btn-sm">👤 الحساب / تسجيل الدخول</button>
                 <button id="openCartBtn" type="button" class="btn btn-dark btn-sm">🛒 السلة (<span id="cartCountBadge">0</span>)</button>
@@ -920,7 +930,7 @@
                 name: "مشويات النيل القنائي",
                 categoryId: "restaurants",
                 venueType: "restaurant_cafe",
-                coverImage: "https://placehold.co/640x280/7f1d1d/fde047?text=%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D9%86%D9%8A%D9%84+%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A6%D9%8A",
+                coverImage: "https://placehold.co/640x280/7f1d1d/fde047?text=Nile+Grills+Qena",
                 address: "شارع 23 يوليو - قنا",
                 phone: "01001234567",
                 hours: "صباحي ومسائي",
@@ -954,7 +964,7 @@
                 name: "سنتر الأمل للأجهزة الكهربائية",
                 categoryId: "electronics",
                 venueType: "store",
-                coverImage: "https://placehold.co/640x280/1e3a8a/ffffff?text=%D8%B3%D9%86%D8%AA%D8%B1+%D8%A7%D9%84%D8%A3%D9%85%D9%84+%D9%84%D9%84%D8%A3%D8%AC%D9%87%D8%B2%D8%A9+%D9%88%D8%A7%D9%84%D9%85%D9%88%D8%A8%D8%A7%D9%8A%D9%84%D8%A7%D8%AA",
+                coverImage: "https://placehold.co/640x280/1e3a8a/ffffff?text=El+Amal+Center+Qena",
                 address: "وسط البلد - شارع الجميل - قنا",
                 phone: "01009876543",
                 hours: "مفتوح دائماً (24 ساعة)",
@@ -978,7 +988,7 @@
                 name: "محمصة وكافيه لقطة قنا",
                 categoryId: "restaurants",
                 venueType: "cafe",
-                coverImage: "https://placehold.co/640x280/451a03/fde68a?text=%D9%85%D8%AD%D9%85%D8%B5%D8%A9+%D9%88%D9%83%D8%A7%D9%81%D9%8A%D9%87+%D9%84%D9%82%D8%B7%D8%A9+%D9%82%D9%86%D8%A7",
+                coverImage: "https://placehold.co/640x280/451a03/fde68a?text=Loqta+Cafe+%26+Roastery",
                 address: "ميدان المحطة - قنا",
                 phone: "01011223344",
                 hours: "فترة مسائية فقط",
@@ -1210,7 +1220,32 @@
         let stateDocRef = null;
         let cloudReady = false;
 
+        function setCloudStatusUI(mode, customText) {
+            const pill = document.getElementById("headerCloudStatus");
+            const textEl = document.getElementById("headerCloudStatusText");
+            const adminEl = document.getElementById("cloudSyncStatus");
+
+            const isOnline = mode === "online";
+            const label = customText || (isOnline
+                ? "متصل بالسحابة (loqta-qena)"
+                : "يعمل بالنسخ الاحتياطي المحلي");
+
+            if (pill) {
+                pill.classList.toggle("offline", !isOnline);
+            }
+            if (textEl) {
+                textEl.textContent = label;
+            }
+            if (adminEl) {
+                adminEl.textContent = isOnline
+                    ? "● متصل بالسحابة ومحمّي بنسخ احتياطي"
+                    : "● يعمل بالنسخ الاحتياطي المحلي";
+                adminEl.style.color = isOnline ? "#16a34a" : "#d97706";
+            }
+        }
+
         async function initFirebase() {
+            setCloudStatusUI("offline", "جاري الاتصال بالسحابة...");
             try {
                 let firebaseConfig = null;
                 if (typeof __firebase_config !== "undefined" && __firebase_config) {
@@ -1257,6 +1292,7 @@
                 }
 
                 cloudReady = true;
+                setCloudStatusUI("online", "متصل بالسحابة (loqta-qena)");
                 await syncToCloud();
 
                 onSnapshot(stateDocRef, (docSnap) => {
@@ -1269,14 +1305,13 @@
                     if (Array.isArray(data.drivers)) state.drivers = data.drivers;
                     if (typeof data.visitorsCount === "number") state.visitorsCount = data.visitorsCount;
                     saveLocalBackup();
+                    setCloudStatusUI("online", "متصل بالسحابة (loqta-qena)");
                     renderAll();
                 }, () => {
-                    const el = document.getElementById("cloudSyncStatus");
-                    if (el) { el.textContent = "● يعمل بالنسخ الاحتياطي المحلي"; el.style.color = "#d97706"; }
+                    setCloudStatusUI("offline", "يعمل بالنسخ الاحتياطي المحلي");
                 });
             } catch (err) {
-                const el = document.getElementById("cloudSyncStatus");
-                if (el) { el.textContent = "● يعمل بالنسخ الاحتياطي المحلي"; el.style.color = "#d97706"; }
+                setCloudStatusUI("offline", "يعمل بالنسخ الاحتياطي المحلي");
             }
         }
 
@@ -1427,7 +1462,7 @@
                 if (!q) return true;
                 const prodText = (st.products || []).map((p) => p.name + " " + (p.desc || "")).join(" ");
                 const offerText = (st.offers || []).map((o) => o.title + " " + o.details).join(" ");
-                return (st.name + " " + st.address + " " + (st.desc || "") + " " + prodText + " " + offerText).toLowerCase().includes(q);
+                return (st.name + " " + st.address + " " + (st.phone || "") + " " + (st.desc || "") + " " + prodText + " " + offerText).toLowerCase().includes(q);
             });
 
             if (!filtered.length) {
@@ -1441,13 +1476,18 @@
                 const hasMenu = isFoodOrCafeVenue(st.venueType) && Array.isArray(st.menuImages) && st.menuImages.length > 0;
                 const hasOffers = Array.isArray(st.offers) && st.offers.length > 0;
                 const prods = Array.isArray(st.products) ? st.products.slice(0, 3) : [];
+                const cleanPhone = String(st.phone || "").replace(/[^0-9]/g, "");
+                const waPhone = cleanPhone.replace(/^0/, "");
+                const safeCoverSrc = (st.coverImage && !st.coverImage.includes("placehold.co") && !st.coverImage.includes("???"))
+                    ? st.coverImage
+                    : "";
 
                 return `
                     <article class="store-card">
                         <div>
-                            ${st.coverImage ? `
+                            ${safeCoverSrc ? `
                                 <div class="store-cover-wrap">
-                                    <img src="${st.coverImage}" alt="${st.name}" class="store-cover-img" onclick="window.__openStoreDetail('${st.id}')">
+                                    <img src="${safeCoverSrc}" alt="${st.name}" class="store-cover-img" onclick="window.__openStoreDetail('${st.id}')">
                                 </div>
                             ` : ""}
                             <div class="tags-row">
@@ -1462,6 +1502,14 @@
                             <div class="store-meta">
                                 📍 ${st.address} • ⏰ ${st.hours || "مفتوح"} • 📅 أُنشئ: ${formatStoreCreatedDate(st.createdAt)}<br>
                                 ⭐ ${ratingInfo.count > 0 ? `${ratingInfo.avg} (${ratingInfo.count} تقييم)` : "جديد — كن أول من يقيّمه"}
+                            </div>
+
+                            <div class="store-contact-strip">
+                                <span class="store-phone-display">📱 ${st.phone || "غير متوفر"}</span>
+                                <div class="store-contact-btns">
+                                    ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-primary btn-sm">📞 اتصال</a>` : ""}
+                                    ${waPhone ? `<a href="https://wa.me/2${waPhone}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 واتساب</a>` : ""}
+                                </div>
                             </div>
 
                             ${st.desc ? `<p style="font-size:12px; color:#475569; margin:0 0 10px;">${st.desc}</p>` : ""}
@@ -1492,7 +1540,6 @@
 
                         <div class="card-actions">
                             <button type="button" class="btn btn-primary btn-sm" onclick="window.__openStoreDetail('${st.id}')">📖 المنيو والأسعار والنجوم</button>
-                            <a href="https://wa.me/2${String(st.phone || "").replace(/^0/, "")}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 واتساب المحل</a>
                         </div>
                     </article>
                 `;
@@ -1789,6 +1836,8 @@
             state.activeDetailStoreId = store.id;
 
             const ratingInfo = getAverageRating(store.ratings);
+            const cleanPhone = String(store.phone || "").replace(/[^0-9]/g, "");
+            const waPhone = cleanPhone.replace(/^0/, "");
             document.getElementById("detailStoreName").textContent = store.name;
             document.getElementById("detailStoreRatingBadge").textContent = ratingInfo.count
                 ? `⭐ التقييم العام: ${ratingInfo.avg} من 5 (${ratingInfo.count} تقييم من زبائن قنا)`
@@ -1801,7 +1850,17 @@
                     <span class="tag green">⏰ ${store.hours || "مفتوح"}</span>
                     <span class="tag amber">📅 تاريخ الإنشاء: ${formatStoreCreatedDate(store.createdAt)}</span>
                 </div>
-                <p style="font-size:13px; margin:6px 0;">📍 <strong>العنوان:</strong> ${store.address} • 📞 <strong>الهاتف:</strong> ${store.phone}</p>
+                <p style="font-size:13px; margin:6px 0;">📍 <strong>العنوان:</strong> ${store.address}</p>
+                <div class="store-contact-strip" style="margin:8px 0 10px;">
+                    <div>
+                        <span style="font-size:12px; color:#475569; font-weight:700;">رقم التواصل المباشر: </span>
+                        <span class="store-phone-display">📱 ${store.phone || "غير متوفر"}</span>
+                    </div>
+                    <div class="store-contact-btns">
+                        ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-primary btn-sm">📞 اتصال هاتفي</a>` : ""}
+                        ${waPhone ? `<a href="https://wa.me/2${waPhone}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 تواصل واتساب</a>` : ""}
+                    </div>
+                </div>
                 ${store.desc ? `<p style="font-size:13px; color:#475569; margin:0;">${store.desc}</p>` : ""}
             `;
 
