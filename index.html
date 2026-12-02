@@ -3,7 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لقطة Loqta — دليل المتاجر والمطاعم والمنيو والدليفري في قنا</title>
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="لقطة Loqtaa">
+    <title>لقطة Loqtaa — دليل المتاجر والمطاعم والمنيو والدليفري في قنا</title>
+    <link id="appFavicon" rel="icon" type="image/png" href="">
+    <link id="appleTouchIcon" rel="apple-touch-icon" href="">
+    <link id="pwaManifestLink" rel="manifest" href="">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -29,7 +35,8 @@
         .navbar { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); box-shadow: 0 2px 12px rgba(15,23,42,0.05); }
         .nav-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; max-width: 1280px; margin: 0 auto; }
         .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-        .brand-logo { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; font-weight: 900; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(37,99,235,0.28); }
+        .brand-logo { width: 48px; height: 48px; border-radius: 14px; background: #ffffff; border: 1.5px solid #dbeafe; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(37,99,235,0.18); flex-shrink: 0; }
+        .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .brand-title { font-size: 20px; font-weight: 900; margin: 0; line-height: 1.2; }
         .brand-sub { font-size: 11px; color: var(--muted); font-weight: 700; display: block; }
         .search-wrap { flex: 1 1 320px; position: relative; max-width: 520px; }
@@ -165,7 +172,7 @@
     <header class="navbar">
         <div class="nav-inner">
             <a href="#top" class="brand">
-                <div class="brand-logo">ل</div>
+                <div class="brand-logo"><img id="brandLogoImg" src="" alt="شعار لقطة Loqta"></div>
                 <div>
                     <h1 class="brand-title">لقطة <span style="color:#2563eb;">Loqta</span> <span class="tag" style="font-size:10px;">قنا - مصر</span></h1>
                     <span class="brand-sub">دليل المحلات، المطاعم، العروض، التوصيل دليفري والإعلانات المبوبة</span>
@@ -948,7 +955,7 @@
 
     <div id="toastBox" class="toast hidden"></div>
     <button id="mobileInstallFab" type="button" class="install-app-fab" title="تثبيت موقع لقطة كتطبيق على الهاتف">
-        <span>📱</span>
+        <img id="fabLogoImg" src="" alt="لقطة" style="width:22px; height:22px; border-radius:6px; object-fit:cover; background:#fff;">
         <span>تثبيت تطبيق لقطة</span>
     </button>
 
@@ -3025,106 +3032,106 @@
                 openModal("categoryModal");
             });
 
-            document.getElementById("categoryForm").addEventListener("submit", async (e) => {
-                e.preventDefault();
-                if (!state.isAdmin) return;
-                const editId = document.getElementById("editCatId").value;
-                const name = document.getElementById("newCatNameInput").value.trim();
-                const icon = document.getElementById("newCatIconSelect").value;
-                if (!name) return;
+        function setupBrandAndAppIcons() {
+            const canvas = document.createElement("canvas");
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext("2d");
 
-                if (editId) {
-                    const cat = state.categories.find((c) => c.id === editId);
-                    if (cat) {
-                        cat.name = name;
-                        cat.icon = icon;
-                    }
-                    showToast("تم تعديل القسم بنجاح");
-                } else {
-                    state.categories.push({ id: "cat-" + Date.now(), name, icon });
-                    showToast("تمت إضافة القسم الجديد بنجاح");
-                }
-                await syncToCloud();
-                closeModal("categoryModal");
-                renderAll();
-            });
+            // خلفية مضيئة ناعمة مطابقة لهوية شعار لقطة
+            const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+            bgGrad.addColorStop(0, "#f8fafc");
+            bgGrad.addColorStop(1, "#e2e8f0");
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 512, 512);
 
-            document.getElementById("generateAdCodeBtn").addEventListener("click", async () => {
-                if (!state.isAdmin) return;
-                const tier = document.getElementById("adminCodeTierSelect").value;
-                const days = tier === "vip" ? 30 : tier === "medium" ? 20 : 10;
-                const rand = Math.floor(1000 + Math.random() * 9000);
-                const code = `LOQTA-${tier.toUpperCase()}-${rand}`;
-                state.adCodes.unshift({ code, tier, days, used: false });
-                await syncToCloud();
-                renderAll();
-                showToast(`تم توليد الكود: ${code}`);
-            });
+            // قوس التدرج اللوني للشعار (أزرق -> سماوي -> أصفر -> برتقالي -> أحمر)
+            ctx.lineCap = "round";
+            ctx.lineWidth = 34;
 
-            document.getElementById("openCartBtn").addEventListener("click", () => {
-                renderCartModal();
-                openModal("cartModal");
-            });
+            const arcGrad = ctx.createLinearGradient(120, 120, 390, 310);
+            arcGrad.addColorStop(0, "#0284c7");
+            arcGrad.addColorStop(0.35, "#06b6d4");
+            arcGrad.addColorStop(0.65, "#facc15");
+            arcGrad.addColorStop(0.85, "#f97316");
+            arcGrad.addColorStop(1, "#e11d48");
 
-            document.getElementById("checkoutWhatsAppBtn").addEventListener("click", async () => {
-                const name = document.getElementById("orderCustName").value.trim();
-                const phone = document.getElementById("orderCustPhone").value.trim();
-                const address = document.getElementById("orderCustAddress").value.trim();
-                const payMethod = document.getElementById("orderPaymentMethod").value;
+            ctx.strokeStyle = arcGrad;
+            ctx.beginPath();
+            ctx.moveTo(155, 135);
+            ctx.bezierCurveTo(220, 115, 225, 295, 175, 300);
+            ctx.bezierCurveTo(130, 305, 130, 225, 195, 235);
+            ctx.bezierCurveTo(255, 245, 240, 325, 310, 315);
+            ctx.bezierCurveTo(375, 305, 375, 195, 365, 145);
+            ctx.stroke();
 
-                if (!name || !phone || !address) {
-                    showToast("يرجى إدخال الاسم ورقم الهاتف والعنوان بالكامل لإتمام الطلب");
-                    return;
-                }
+            // حلقة القاف الذهبية في المنتصف
+            const loopGrad = ctx.createLinearGradient(225, 165, 305, 265);
+            loopGrad.addColorStop(0, "#facc15");
+            loopGrad.addColorStop(1, "#f97316");
+            ctx.strokeStyle = loopGrad;
+            ctx.lineWidth = 26;
+            ctx.beginPath();
+            ctx.arc(268, 212, 36, 0, Math.PI * 2);
+            ctx.stroke();
 
-                const total = state.cart.reduce((s, i) => s + i.qty * i.price, 0);
-                const earnedPoints = Math.max(1, Math.floor(total / 10));
+            // نقطتا القاف السماويتان
+            ctx.fillStyle = "#0ea5e9";
+            ctx.beginPath();
+            ctx.arc(252, 135, 14, 0, Math.PI * 2);
+            ctx.arc(288, 135, 14, 0, Math.PI * 2);
+            ctx.fill();
 
-                if (state.customer) {
-                    state.customer.name = name;
-                    state.customer.phone = phone;
-                    state.customer.address = address;
-                    state.customer.points = (state.customer.points || 0) + earnedPoints;
-                } else {
-                    state.customer = { name, phone, address, points: 25 + earnedPoints };
-                }
-                saveSession();
+            // نقطة التاء المربوطة المتدرجة
+            const dotGrad = ctx.createLinearGradient(345, 92, 385, 128);
+            dotGrad.addColorStop(0, "#fb7185");
+            dotGrad.addColorStop(1, "#f59e0b");
+            ctx.fillStyle = dotGrad;
+            ctx.beginPath();
+            ctx.arc(365, 108, 16, 0, Math.PI * 2);
+            ctx.fill();
 
-                const firstStore = state.cart[0];
-                const targetStore = state.stores.find((s) => s.id === firstStore.storeId);
-                if (targetStore) {
-                    targetStore.notifications = Array.isArray(targetStore.notifications) ? targetStore.notifications : [];
-                    targetStore.notifications.unshift({
-                        title: `🛒 طلب جديد بقيمة ${total} ج من ${name}`,
-                        body: `الهاتف: ${phone} • العنوان: ${address} • الدفع: ${payMethod}`,
-                        read: false,
-                        time: "الآن"
-                    });
-                    await syncToCloud();
-                }
+            // نص الشعار العربي والإنجليزي
+            ctx.fillStyle = "#0f4c81";
+            ctx.textAlign = "center";
+            ctx.font = "900 74px 'Cairo', sans-serif";
+            ctx.fillText("لقطة", 256, 405);
 
-                const itemsText = state.cart.map((i) => `- ${i.name} (${i.qty} × ${i.price} ج)`).join("\n");
-                const waMsg = encodeURIComponent(
-                    `طلب جديد من منصة لقطة Loqta قنا:\n` +
-                    `الاسم: ${name}\n` +
-                    `الهاتف: ${phone}\n` +
-                    `العنوان: ${address}\n` +
-                    `طريقة الدفع: ${payMethod}\n` +
-                    `الطلبات:\n${itemsText}\n` +
-                    `الإجمالي: ${total} ج`
-                );
+            ctx.font = "800 44px 'Cairo', sans-serif";
+            ctx.fillText("Loqtaa", 256, 462);
 
-                const waPhone = formatEgyptianWhatsAppPhone(firstStore.storePhone || "01010009306");
-                window.open(`https://wa.me/${waPhone}?text=${waMsg}`, "_blank", "noopener");
+            const logoDataUrl = canvas.toDataURL("image/png");
 
-                state.cart = [];
-                closeModal("cartModal");
-                renderAll();
-                showToast(`🎉 تم تأكيد طلبك وحصلت على +${earnedPoints} نقطة ولاء!`);
-            });
+            const brandImg = document.getElementById("brandLogoImg");
+            if (brandImg) brandImg.src = logoDataUrl;
+            const fabImg = document.getElementById("fabLogoImg");
+            if (fabImg) fabImg.src = logoDataUrl;
+
+            const fav = document.getElementById("appFavicon");
+            if (fav) fav.href = logoDataUrl;
+            const appleIcon = document.getElementById("appleTouchIcon");
+            if (appleIcon) appleIcon.href = logoDataUrl;
+
+            // توليد ملف Manifest لتثبيت التطبيق بالأيقونة على الهواتف
+            const manifestObj = {
+                name: "لقطة Loqtaa — دليل متاجر ومطاعم قنا",
+                short_name: "لقطة Loqtaa",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#ffffff",
+                theme_color: "#1e3a8a",
+                icons: [
+                    { src: logoDataUrl, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                    { src: logoDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+            const manifestLink = document.getElementById("pwaManifestLink");
+            if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
         }
 
         function bootApp() {
+            setupBrandAndAppIcons();
             loadLocalBackup();
             loadSession();
             bindEvents();
