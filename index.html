@@ -142,6 +142,18 @@
         .doc-preview-box { border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 10px; text-align: center; background: #f8fafc; }
         .doc-thumb { width: 100%; height: 100px; object-fit: cover; border-radius: 10px; margin-top: 6px; border: 1px solid var(--border); cursor: pointer; }
         .list-item-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+        /* القسم الذكي وأيقونة تثبيت التطبيق */
+        .smart-hub-section { margin: 22px auto 10px; background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 18px; box-shadow: 0 8px 24px rgba(15,23,42,0.05); }
+        .smart-hub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .smart-tab-btn { border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 999px; padding: 8px 15px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.18s; }
+        .smart-tab-btn.active { background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff; border-color: #1d4ed8; box-shadow: 0 6px 14px rgba(29,78,216,0.2); }
+        .smart-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
+        .smart-item-card { border: 1px solid var(--border); border-radius: 18px; padding: 14px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: 0.18s; }
+        .smart-item-card:hover { background: #fff; border-color: #93c5fd; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15,23,42,0.06); }
+        .smart-item-card.crazy { background: linear-gradient(135deg, #fffbeb, #fef2f2); border-color: #fca5a5; }
+        .install-app-fab { position: fixed; bottom: 20px; left: 20px; z-index: 50; border: none; border-radius: 999px; padding: 11px 16px; background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff; font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 10px 24px rgba(15,23,42,0.28); transition: 0.2s; }
+        .install-app-fab:hover { transform: translateY(-2px); filter: brightness(1.06); }
     </style>
 </head>
 <body>
@@ -170,7 +182,7 @@
                 <span id="customerBadge" class="tag green hidden"></span>
                 <button id="openAuthModalBtn" type="button" class="btn btn-primary btn-sm">👤 الحساب / تسجيل الدخول</button>
                 <button id="openCartBtn" type="button" class="btn btn-dark btn-sm">🛒 السلة (<span id="cartCountBadge">0</span>)</button>
-                <button id="installAppBtn" type="button" class="btn btn-outline btn-sm hidden">📲 تثبيت التطبيق</button>
+                <button id="installAppBtn" type="button" class="btn btn-gold btn-sm" title="تثبيت موقع لقطة كتطبيق على الهاتف">📲 تثبيت التطبيق</button>
             </div>
         </div>
     </header>
@@ -214,6 +226,22 @@
     </section>
 
     <main class="container">
+
+        <!-- القسم الذكي في أعلى الصفحة: الأكثر طلباً، ترشيحات لقطة، وعروض مجنونة -->
+        <section id="smartDiscoverySection" class="smart-hub-section">
+            <div class="section-head" style="margin-bottom:10px;">
+                <div>
+                    <h3 class="section-title">⚡ مركز لقطة الذكي في قنا</h3>
+                    <small style="color:var(--muted);">اختيارات ذكية تتحدث تلقائياً حسب التقييمات والخصومات والنشاط</small>
+                </div>
+                <div class="smart-hub-tabs" style="margin-bottom:0;">
+                    <button type="button" class="smart-tab-btn active" data-smart-tab="trending">🔥 الأكثر طلباً</button>
+                    <button type="button" class="smart-tab-btn" data-smart-tab="picks">⭐ ترشيحات لقطة</button>
+                    <button type="button" class="smart-tab-btn" data-smart-tab="crazy">💥 عروض مجنونة من تجار لقطة</button>
+                </div>
+            </div>
+            <div id="smartDiscoveryGrid" class="smart-items-grid"></div>
+        </section>
 
         <!-- لوحة تحكم مالك الموقع -->
         <section id="adminPanel" class="panel-card hidden" style="border-color:#93c5fd;">
@@ -903,6 +931,10 @@
     </div>
 
     <div id="toastBox" class="toast hidden"></div>
+    <button id="mobileInstallFab" type="button" class="install-app-fab" title="تثبيت موقع لقطة كتطبيق على الهاتف">
+        <span>📱</span>
+        <span>تثبيت تطبيق لقطة</span>
+    </button>
 
     <!-- منطق التطبيق وقاعدة البيانات السحابية والنسخ الاحتياطي -->
     <script type="module">
@@ -1060,10 +1092,10 @@
             draftRegCoverImage: "",
             draftEditCoverImage: "",
             draftQuickProdImage: "",
-            draftEditorProdImage: "",
-            draftDriverDocs: { idFront: "", idBack: "", licFront: "", licBack: "" },
-            selectedStars: 5,
-            cart: []
+            state.selectedStars = 5,
+            state.cart = [],
+            state.activeSmartTab = "trending",
+            state.deferredInstallPrompt = null
         };
 
         function calcDiscountInfo(price, oldPrice) {
@@ -1166,6 +1198,19 @@
 
         function isFoodOrCafeVenue(venueType) {
             return venueType === "restaurant" || venueType === "cafe" || venueType === "restaurant_cafe";
+        }
+
+        function formatEgyptianWhatsAppPhone(rawPhone) {
+            let digits = String(rawPhone || "").replace(/\D/g, "");
+            if (!digits) return "";
+            if (digits.startsWith("0020")) {
+                digits = digits.slice(2);
+            } else if (digits.startsWith("01") && digits.length === 11) {
+                digits = "2" + digits;
+            } else if (digits.startsWith("1") && digits.length === 10) {
+                digits = "20" + digits;
+            }
+            return digits;
         }
 
         function getVenueBadgeLabel(venueType) {
@@ -1377,9 +1422,130 @@
 
             populateCategorySelects();
             renderCategoryFilterBar();
+            renderSmartDiscoverySection();
             renderClassifiedAds();
             renderStoresGrid();
             renderCartBadge();
+        }
+
+        function renderSmartDiscoverySection() {
+            const grid = document.getElementById("smartDiscoveryGrid");
+            if (!grid) return;
+
+            const tab = state.activeSmartTab || "trending";
+            const q = state.searchQuery.trim().toLowerCase();
+
+            if (tab === "trending") {
+                const rankedStores = [...state.stores]
+                    .filter((st) => !q || (st.name + " " + st.address + " " + (st.desc || "")).toLowerCase().includes(q))
+                    .sort((a, b) => {
+                        const rA = getAverageRating(a.ratings);
+                        const rB = getAverageRating(b.ratings);
+                        const scoreA = (Number(rA.avg) * 10) + (rA.count * 3) + ((a.products?.length || 0) * 1.5) + (a.delivery === "yes" ? 4 : 0);
+                        const scoreB = (Number(rB.avg) * 10) + (rB.count * 3) + ((b.products?.length || 0) * 1.5) + (b.delivery === "yes" ? 4 : 0);
+                        return scoreB - scoreA;
+                    })
+                    .slice(0, 4);
+
+                grid.innerHTML = rankedStores.length ? rankedStores.map((st, index) => {
+                    const rInfo = getAverageRating(st.ratings);
+                    const topProd = Array.isArray(st.products) && st.products[0] ? st.products[0] : null;
+                    return `
+                        <article class="smart-item-card">
+                            <div>
+                                <div class="tags-row">
+                                    <span class="tag amber">#${index + 1} الأكثر طلباً</span>
+                                    ${st.delivery === "yes" ? `<span class="tag green">🛵 دليفري</span>` : `<span class="tag">🏪 من الفرع</span>`}
+                                </div>
+                                <h4 style="margin:4px 0; font-size:15px; font-weight:900;">${st.name}</h4>
+                                <div style="font-size:11px; color:#64748b; margin-bottom:6px;">
+                                    📍 ${st.address} • ⭐ ${rInfo.count ? `${rInfo.avg} (${rInfo.count})` : "مميز"}
+                                </div>
+                                ${topProd ? `<div style="font-size:12px; color:#0f172a; font-weight:700;">الأبرز: ${topProd.name} — <span style="color:#16a34a;">${topProd.price} ج</span></div>` : ""}
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="window.__openStoreDetail('${st.id}')">المزيد عن المتجر</button>
+                        </article>
+                    `;
+                }).join("") : `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد محلات مطابقة حالياً.</div>`;
+                return;
+            }
+
+            if (tab === "picks") {
+                const pickedStores = [...state.stores]
+                    .filter((st) => !q || (st.name + " " + st.address + " " + (st.desc || "")).toLowerCase().includes(q))
+                    .sort((a, b) => {
+                        const bonusA = ((a.offers?.length || 0) * 5) + ((a.menuImages?.length || 0) * 4) + (Number(getAverageRating(a.ratings).avg) * 6);
+                        const bonusB = ((b.offers?.length || 0) * 5) + ((b.menuImages?.length || 0) * 4) + (Number(getAverageRating(b.ratings).avg) * 6);
+                        return bonusB - bonusA;
+                    })
+                    .slice(0, 4);
+
+                grid.innerHTML = pickedStores.length ? pickedStores.map((st) => {
+                    const cat = state.categories.find((c) => c.id === st.categoryId);
+                    return `
+                        <article class="smart-item-card">
+                            <div>
+                                <div class="tags-row">
+                                    <span class="tag purple">⭐ ترشيح لقطة</span>
+                                    <span class="tag">${cat ? cat.icon + " " + cat.name : "قنا"}</span>
+                                </div>
+                                <h4 style="margin:4px 0; font-size:15px; font-weight:900;">${st.name}</h4>
+                                <p style="font-size:12px; color:#475569; margin:4px 0 0;">${st.desc || st.address}</p>
+                            </div>
+                            <button type="button" class="btn btn-dark btn-sm" onclick="window.__openStoreDetail('${st.id}')">المزيد عن المتجر</button>
+                        </article>
+                    `;
+                }).join("") : `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد ترشيحات مطابقة حالياً.</div>`;
+                return;
+            }
+
+            const crazyDeals = [];
+            state.stores.forEach((st) => {
+                (st.offers || []).forEach((of) => {
+                    crazyDeals.push({
+                        kind: "offer",
+                        storeId: st.id,
+                        storeName: st.name,
+                        title: of.title,
+                        subtitle: of.details,
+                        badge: "🔥 عرض حصري",
+                        discountScore: 35
+                    });
+                });
+                (st.products || []).forEach((p) => {
+                    const disc = calcDiscountInfo(p.price, p.oldPrice);
+                    if (disc.hasDiscount) {
+                        crazyDeals.push({
+                            kind: "product",
+                            storeId: st.id,
+                            storeName: st.name,
+                            title: p.name,
+                            subtitle: `السعر الآن ${p.price} ج بدلاً من ${p.oldPrice} ج (وفر ${disc.saved} ج)`,
+                            badge: `💥 خصم ${disc.percent}%`,
+                            discountScore: disc.percent
+                        });
+                    }
+                });
+            });
+
+            crazyDeals.sort((a, b) => b.discountScore - a.discountScore);
+            const filteredDeals = crazyDeals
+                .filter((d) => !q || (d.title + " " + d.storeName + " " + d.subtitle).toLowerCase().includes(q))
+                .slice(0, 4);
+
+            grid.innerHTML = filteredDeals.length ? filteredDeals.map((deal) => `
+                <article class="smart-item-card crazy">
+                    <div>
+                        <div class="tags-row">
+                            <span class="tag red">${deal.badge}</span>
+                            <span class="tag amber">🏪 ${deal.storeName}</span>
+                        </div>
+                        <h4 style="margin:4px 0; font-size:15px; font-weight:900;">${deal.title}</h4>
+                        <p style="font-size:12px; color:#334155; font-weight:700; margin:4px 0 0;">${deal.subtitle}</p>
+                    </div>
+                    <button type="button" class="btn btn-gold btn-sm" onclick="window.__openStoreDetail('${deal.storeId}')">المزيد عن المتجر</button>
+                </article>
+            `).join("") : `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد عروض مخفضة حالياً.</div>`;
         }
 
         function populateCategorySelects() {
@@ -1427,8 +1593,8 @@
             grid.innerHTML = filtered.map((ad) => {
                 const isVip = ad.tier === "vip";
                 const cat = state.categories.find((c) => c.id === ad.categoryId);
-                const cleanPhone = String(ad.phone || "").replace(/[^0-9]/g, "");
-                const waPhone = cleanPhone.replace(/^0/, "");
+                const cleanPhone = String(ad.phone || "").replace(/\D/g, "");
+                const waPhone = formatEgyptianWhatsAppPhone(ad.phone);
                 return `
                     <article class="ad-card ${isVip ? "vip" : ""}">
                         <div>
@@ -1444,7 +1610,7 @@
                             <div style="font-size:12px; font-weight:800;">🏪 ${ad.storeName} ${ad.address ? "• 📍 " + ad.address : ""}</div>
                             <div style="display:flex; flex-wrap:wrap; gap:6px;">
                                 ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-primary btn-sm">📞 اتصال</a>` : ""}
-                                ${waPhone ? `<a href="https://wa.me/2${waPhone}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 واتساب</a>` : ""}
+                                ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 واتساب</a>` : ""}
                             </div>
                         </div>
                     </article>
@@ -1476,8 +1642,8 @@
                 const hasMenu = isFoodOrCafeVenue(st.venueType) && Array.isArray(st.menuImages) && st.menuImages.length > 0;
                 const hasOffers = Array.isArray(st.offers) && st.offers.length > 0;
                 const prods = Array.isArray(st.products) ? st.products.slice(0, 3) : [];
-                const cleanPhone = String(st.phone || "").replace(/[^0-9]/g, "");
-                const waPhone = cleanPhone.replace(/^0/, "");
+                const cleanPhone = String(st.phone || "").replace(/\D/g, "");
+                const waPhone = formatEgyptianWhatsAppPhone(st.phone);
                 const safeCoverSrc = (st.coverImage && !st.coverImage.includes("placehold.co") && !st.coverImage.includes("???"))
                     ? st.coverImage
                     : "";
@@ -1508,7 +1674,7 @@
                                 <span class="store-phone-display">📱 ${st.phone || "غير متوفر"}</span>
                                 <div class="store-contact-btns">
                                     ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-primary btn-sm">📞 اتصال</a>` : ""}
-                                    ${waPhone ? `<a href="https://wa.me/2${waPhone}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 واتساب</a>` : ""}
+                                    ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 واتساب</a>` : ""}
                                 </div>
                             </div>
 
@@ -1539,7 +1705,7 @@
                         </div>
 
                         <div class="card-actions">
-                            <button type="button" class="btn btn-primary btn-sm" onclick="window.__openStoreDetail('${st.id}')">📖 المنيو والأسعار والنجوم</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="window.__openStoreDetail('${st.id}')">المزيد عن المتجر</button>
                         </div>
                     </article>
                 `;
@@ -1836,8 +2002,8 @@
             state.activeDetailStoreId = store.id;
 
             const ratingInfo = getAverageRating(store.ratings);
-            const cleanPhone = String(store.phone || "").replace(/[^0-9]/g, "");
-            const waPhone = cleanPhone.replace(/^0/, "");
+            const cleanPhone = String(store.phone || "").replace(/\D/g, "");
+            const waPhone = formatEgyptianWhatsAppPhone(store.phone);
             document.getElementById("detailStoreName").textContent = store.name;
             document.getElementById("detailStoreRatingBadge").textContent = ratingInfo.count
                 ? `⭐ التقييم العام: ${ratingInfo.avg} من 5 (${ratingInfo.count} تقييم من زبائن قنا)`
@@ -1858,7 +2024,7 @@
                     </div>
                     <div class="store-contact-btns">
                         ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn btn-primary btn-sm">📞 اتصال هاتفي</a>` : ""}
-                        ${waPhone ? `<a href="https://wa.me/2${waPhone}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 تواصل واتساب</a>` : ""}
+                        ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 تواصل واتساب</a>` : ""}
                     </div>
                 </div>
                 ${store.desc ? `<p style="font-size:13px; color:#475569; margin:0;">${store.desc}</p>` : ""}
@@ -1903,9 +2069,9 @@
                 const prodRatingInfo = getAverageRating(prodRatings);
                 const isOut = p.stock === "out_of_stock";
                 const waText = encodeURIComponent(`مرحباً ${store.name}، أرغب في الاستفسار/طلب: ${p.name} بسعر ${p.price} ج من دليل لقطة قنا`);
+                const prodWaPhone = formatEgyptianWhatsAppPhone(store.phone);
                 return `
-                    <div class="list-item-box" style="align-items:stretch;">
-                        <div style="display:flex; gap:12px; flex:1 1 260px;">
+                    <div class="list-item-box" style="align:stretch;">
                             ${p.image
                                 ? `<img src="${p.image}" alt="${p.name}" style="width:84px; height:84px; object-fit:cover; border-radius:12px; border:1px solid #cbd5e1; cursor:pointer; flex-shrink:0;" onclick="window.__openLightbox('${p.name}', '${p.image}')">`
                                 : `<div style="width:84px; height:84px; border-radius:12px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0;">🛍️</div>`}
@@ -1932,7 +2098,7 @@
                             <button type="button" class="btn btn-primary btn-sm" ${isOut ? "disabled style='opacity:0.5; cursor:not-allowed;'" : ""} onclick="window.__addToCart('${store.id}', '${p.id}')">
                                 ${isOut ? "غير متوفر" : "+ أضف للسلة"}
                             </button>
-                            <a href="https://wa.me/2${String(store.phone || "").replace(/^0/, "")}?text=${waText}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 طلب واتساب</a>
+                            ${prodWaPhone ? `<a href="https://wa.me/${prodWaPhone}?text=${waText}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 طلب واتساب</a>` : ""}
                         </div>
                     </div>
                 `;
@@ -2210,8 +2376,42 @@
                 btn.addEventListener("click", () => closeModal(btn.dataset.close));
             });
 
+            document.querySelectorAll("[data-smart-tab]").forEach((tabBtn) => {
+                tabBtn.addEventListener("click", () => {
+                    state.activeSmartTab = tabBtn.dataset.smartTab;
+                    document.querySelectorAll("[data-smart-tab]").forEach((b) => {
+                        b.classList.toggle("active", b.dataset.smartTab === state.activeSmartTab);
+                    });
+                    renderSmartDiscoverySection();
+                });
+            });
+
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                state.deferredInstallPrompt = e;
+                document.getElementById("installAppBtn")?.classList.remove("hidden");
+                document.getElementById("mobileInstallFab")?.classList.remove("hidden");
+            });
+
+            async function triggerInstallPrompt() {
+                if (state.deferredInstallPrompt) {
+                    state.deferredInstallPrompt.prompt();
+                    const choice = await state.deferredInstallPrompt.userChoice;
+                    state.deferredInstallPrompt = null;
+                    if (choice?.outcome === "accepted") {
+                        showToast("🎉 جاري تثبيت تطبيق لقطة Loqta على هاتفك!");
+                    }
+                    return;
+                }
+                showToast("📲 لتثبيت لقطة كتطبيق: افتح قائمة المتصفح (⋮ أو مشاركة) واختر «إضافة إلى الشاشة الرئيسية»");
+            }
+
+            document.getElementById("installAppBtn")?.addEventListener("click", triggerInstallPrompt);
+            document.getElementById("mobileInstallFab")?.addEventListener("click", triggerInstallPrompt);
+
             document.getElementById("globalSearchInput").addEventListener("input", (e) => {
                 state.searchQuery = e.target.value;
+                renderSmartDiscoverySection();
                 renderClassifiedAds();
                 renderStoresGrid();
             });
@@ -2869,8 +3069,8 @@
                     `الإجمالي: ${total} ج`
                 );
 
-                const waPhone = String(firstStore.storePhone || "01010009306").replace(/^0/, "");
-                window.open(`https://wa.me/2${waPhone}?text=${waMsg}`, "_blank", "noopener");
+                const waPhone = formatEgyptianWhatsAppPhone(firstStore.storePhone || "01010009306");
+                window.open(`https://wa.me/${waPhone}?text=${waMsg}`, "_blank", "noopener");
 
                 state.cart = [];
                 closeModal("cartModal");
