@@ -1108,10 +1108,12 @@
             draftRegCoverImage: "",
             draftEditCoverImage: "",
             draftQuickProdImage: "",
-            state.selectedStars = 5,
-            state.cart = [],
-            state.activeSmartTab = "trending",
-            state.deferredInstallPrompt = null
+            draftEditorProdImage: "",
+            draftDriverDocs: { idFront: "", idBack: "", licFront: "", licBack: "" },
+            selectedStars: 5,
+            cart: [],
+            activeSmartTab: "trending",
+            deferredInstallPrompt: null
         };
 
         function calcDiscountInfo(price, oldPrice) {
@@ -2087,7 +2089,8 @@
                 const waText = encodeURIComponent(`مرحباً ${store.name}، أرغب في الاستفسار/طلب: ${p.name} بسعر ${p.price} ج من دليل لقطة قنا`);
                 const prodWaPhone = formatEgyptianWhatsAppPhone(store.phone);
                 return `
-                    <div class="list-item-box" style="align:stretch;">
+                    <div class="list-item-box" style="align-items:stretch;">
+                        <div style="display:flex; gap:12px; flex:1 1 260px;">
                             ${p.image
                                 ? `<img src="${p.image}" alt="${p.name}" style="width:84px; height:84px; object-fit:cover; border-radius:12px; border:1px solid #cbd5e1; cursor:pointer; flex-shrink:0;" onclick="window.__openLightbox('${p.name}', '${p.image}')">`
                                 : `<div style="width:84px; height:84px; border-radius:12px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0;">🛍️</div>`}
