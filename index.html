@@ -154,6 +154,9 @@
         .smart-item-card.crazy { background: linear-gradient(135deg, #fffbeb, #fef2f2); border-color: #fca5a5; }
         .install-app-fab { position: fixed; bottom: 20px; left: 20px; z-index: 50; border: none; border-radius: 999px; padding: 11px 16px; background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff; font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 10px 24px rgba(15,23,42,0.28); transition: 0.2s; }
         .install-app-fab:hover { transform: translateY(-2px); filter: brightness(1.06); }
+        .qr-quick-card { margin-top: 14px; background: rgba(15,23,42,0.45); border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .qr-box-frame { width: 86px; height: 86px; border-radius: 14px; background: #fff; padding: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 16px rgba(0,0,0,0.2); cursor: pointer; }
+        .qr-box-frame img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 8px; }
     </style>
 </head>
 <body>
@@ -220,6 +223,19 @@
                     <div class="pay-pill">💵 الدفع عند الاستلام (COD)</div>
                     <div class="pay-pill">📱 فودافون كاش وإنستاباي</div>
                     <div class="pay-pill">💳 بطاقات Visa / MasterCard</div>
+                </div>
+                <div class="qr-quick-card">
+                    <div style="flex:1 1 180px;">
+                        <div style="font-size:13px; font-weight:900; color:#fde047;">📷 امسح QR Code لفتح لقطة فوراً على هاتفك</div>
+                        <div style="font-size:11px; color:#dbeafe; margin:2px 0 8px; word-break:break-all;">https://ahmed204079.github.io/Loqta-Site/</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            <button id="copySiteLinkBtn" type="button" class="btn btn-outline btn-sm" style="padding:4px 10px; font-size:11px;">📋 نسخ الرابط</button>
+                            <button id="zoomQrBtn" type="button" class="btn btn-gold btn-sm" style="padding:4px 10px; font-size:11px;">🔍 تكبير QR</button>
+                        </div>
+                    </div>
+                    <div id="heroQrBox" class="qr-box-frame" title="اضغط لتكبير رمز QR">
+                        <img id="siteQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data=https%3A%2F%2Fahmed204079.github.io%2FLoqta-Site%2F" alt="QR Code لقطة Loqta">
+                    </div>
                 </div>
             </div>
         </div>
@@ -2408,6 +2424,32 @@
 
             document.getElementById("installAppBtn")?.addEventListener("click", triggerInstallPrompt);
             document.getElementById("mobileInstallFab")?.addEventListener("click", triggerInstallPrompt);
+
+            const siteUrl = "https://ahmed204079.github.io/Loqta-Site/";
+            const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=14&data=${encodeURIComponent(siteUrl)}`;
+            const qrImgEl = document.getElementById("siteQrImage");
+            if (qrImgEl) {
+                qrImgEl.src = qrImageUrl;
+                qrImgEl.addEventListener("error", () => {
+                    qrImgEl.src = `https://quickchart.io/qr?size=320&text=${encodeURIComponent(siteUrl)}`;
+                }, { once: true });
+            }
+
+            const openQrLightbox = () => {
+                const currentSrc = qrImgEl?.src || qrImageUrl;
+                window.__openLightbox("QR Code — لقطة Loqta قنا", currentSrc);
+            };
+            document.getElementById("heroQrBox")?.addEventListener("click", openQrLightbox);
+            document.getElementById("zoomQrBtn")?.addEventListener("click", openQrLightbox);
+
+            document.getElementById("copySiteLinkBtn")?.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(siteUrl);
+                    showToast("✅ تم نسخ رابط موقع لقطة بنجاح!");
+                } catch (err) {
+                    showToast(`🔗 رابط الموقع: ${siteUrl}`);
+                }
+            });
 
             document.getElementById("globalSearchInput").addEventListener("input", (e) => {
                 state.searchQuery = e.target.value;
