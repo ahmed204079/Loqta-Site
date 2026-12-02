@@ -3032,6 +3032,102 @@
                 openModal("categoryModal");
             });
 
+            document.getElementById("categoryForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!state.isAdmin) return;
+                const editId = document.getElementById("editCatId").value;
+                const name = document.getElementById("newCatNameInput").value.trim();
+                const icon = document.getElementById("newCatIconSelect").value;
+                if (!name) return;
+
+                if (editId) {
+                    const cat = state.categories.find((c) => c.id === editId);
+                    if (cat) {
+                        cat.name = name;
+                        cat.icon = icon;
+                    }
+                } else {
+                    state.categories.push({ id: "cat-" + Date.now(), name, icon });
+                }
+
+                await syncToCloud();
+                closeModal("categoryModal");
+                renderAll();
+                showToast("تم حفظ القسم بنجاح");
+            });
+
+            document.getElementById("generateAdCodeBtn").addEventListener("click", async () => {
+                if (!state.isAdmin) return;
+                const tier = document.getElementById("adminCodeTierSelect").value;
+                const days = tier === "vip" ? 30 : tier === "medium" ? 20 : 10;
+                const prefix = tier === "vip" ? "VIP" : tier === "medium" ? "MED" : "SM";
+                const rand = Math.floor(1000 + Math.random() * 9000);
+                const code = `LOQTA-${prefix}-${rand}`;
+                state.adCodes.unshift({ code, tier, days, used: false });
+                await syncToCloud();
+                renderAll();
+                showToast(`تم توليد الكود الجديد: ${code}`);
+            });
+
+            document.getElementById("openCartBtn").addEventListener("click", () => {
+                renderCartModal();
+                openModal("cartModal");
+            });
+
+            document.getElementById("checkoutWhatsAppBtn").addEventListener("click", async () => {
+                if (!state.cart.length) return;
+                const custName = document.getElementById("orderCustName").value.trim();
+                const custPhone = document.getElementById("orderCustPhone").value.trim();
+                const custAddress = document.getElementById("orderCustAddress").value.trim();
+                const paymentMethod = document.getElementById("orderPaymentMethod").value;
+
+                if (!custName || !custPhone || !custAddress) {
+                    showToast("يرجى إدخال اسم المستلم ورقم الهاتف وعنوان التوصيل");
+                    return;
+                }
+
+                const total = state.cart.reduce((s, i) => s + i.qty * i.price, 0);
+                const earnedPoints = Math.max(1, Math.floor(total / 10));
+
+                if (!state.customer) {
+                    state.customer = { name: custName, phone: custPhone, address: custAddress, points: 25 + earnedPoints };
+                } else {
+                    state.customer.points = (Number(state.customer.points) || 0) + earnedPoints;
+                }
+                saveSession();
+
+                const firstItem = state.cart[0];
+                const waPhone = formatEgyptianWhatsAppPhone(firstItem.storePhone);
+                const lines = state.cart.map((i) => `- ${i.name} (${i.qty} × ${i.price} ج = ${i.qty * i.price} ج)`).join("\n");
+                const msg = encodeURIComponent(
+                    `طلب جديد من منصة لقطة Loqta قنا:\n${lines}\n\nالإجمالي: ${total} ج\nطريقة الدفع: ${paymentMethod}\nالاسم: ${custName}\nالهاتف: ${custPhone}\nالعنوان: ${custAddress}`
+                );
+
+                state.cart.forEach((item) => {
+                    const st = state.stores.find((s) => s.id === item.storeId);
+                    if (st) {
+                        st.notifications = Array.isArray(st.notifications) ? st.notifications : [];
+                        st.notifications.unshift({
+                            title: `🛒 طلب جديد من ${custName}`,
+                            body: `${item.name} (${item.qty} قطعة) — الإجمالي ${item.qty * item.price} ج • ${paymentMethod}`,
+                            read: false,
+                            time: "الآن"
+                        });
+                    }
+                });
+
+                state.cart = [];
+                await syncToCloud();
+                closeModal("cartModal");
+                renderAll();
+                showToast(`🎉 تم تأكيد طلبك وإضافة +${earnedPoints} نقطة ولاء!`);
+
+                if (waPhone) {
+                    window.open(`https://wa.me/${waPhone}?text=${msg}`, "_blank", "noopener");
+                }
+            });
+        }
+
         function setupBrandAndAppIcons() {
             const canvas = document.createElement("canvas");
             canvas.width = 512;
