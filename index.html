@@ -575,7 +575,7 @@
             </div>
 
             <div class="sub-box" style="background:#fffbeb; border-color:#fde68a;">
-                <h4 style="margin:0 0 4px; font-size:15px;">⭐ تقييمات النجوم للزبائن (قبل أو بعد الشراء)</h4>
+                <h4 style="margin:0 0 4px; font-size:15px;">⭐ تقييمات النجوم من الزوار (قبل أو بعد الشراء)</h4>
                 <p style="font-size:12px; color:#92400e; margin:0 0 10px;">قيّم المحل أو أكلتك/منتجك المفضل بالنجوم وأرسل تعليقك ليصل إشعار فوري لصاحب المحل.</p>
 
                 <form id="ratingSubmitForm">
@@ -2031,7 +2031,7 @@
             const waPhone = formatEgyptianWhatsAppPhone(store.phone);
             document.getElementById("detailStoreName").textContent = store.name;
             document.getElementById("detailStoreRatingBadge").textContent = ratingInfo.count
-                ? `⭐ التقييم العام: ${ratingInfo.avg} من 5 (${ratingInfo.count} تقييم من زبائن قنا)`
+                ? `⭐ التقييم العام: ${ratingInfo.avg} من 5 (${ratingInfo.count} تقييم من زوار قنا)`
                 : "⭐ جديد في دليل لقطة — قيّمه الآن!";
 
             document.getElementById("detailStoreInfo").innerHTML = `
