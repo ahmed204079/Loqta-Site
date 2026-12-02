@@ -192,7 +192,7 @@
                 <span id="customerBadge" class="tag green hidden"></span>
                 <button id="openAuthModalBtn" type="button" class="btn btn-primary btn-sm">👤 الحساب / تسجيل الدخول</button>
                 <button id="openCartBtn" type="button" class="btn btn-dark btn-sm">🛒 السلة (<span id="cartCountBadge">0</span>)</button>
-                <button id="installAppBtn" type="button" class="btn btn-gold btn-sm" title="تثبيت موقع لقطة كتطبيق على الهاتف">📲 تثبيت التطبيق</button>
+                <button id="installAppBtn" type="button" class="btn btn-gold btn-sm hidden">📲 تثبيت التطبيق</button>
             </div>
         </div>
     </header>
@@ -954,11 +954,11 @@
     </div>
 
     <div id="toastBox" class="toast hidden"></div>
-    <button id="mobileInstallFab" type="button" class="install-app-fab" title="تثبيت موقع لقطة كتطبيق على الهاتف">
-        <img id="fabLogoImg" src="" alt="لقطة" style="width:22px; height:22px; border-radius:6px; object-fit:cover; background:#fff;">
-        <span>تثبيت تطبيق لقطة</span>
-    </button>
-
+<button id="mobileInstallFab" type="button" class="install-app-fab hidden">
+         <img id="fabLogoImg" src="" alt="لقطة" style="width:22px; height:22px; border-radius:6px; object-fit:cover; background:#fff;">
+         <span>تثبيت تطبيق لقطة</span>
+     </button>
+    
     <!-- منطق التطبيق وقاعدة البيانات السحابية والنسخ الاحتياطي -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -2397,7 +2397,7 @@
             renderCartModal();
         };
 
-        function bindEvents() {
+      function bindEvents() {
             document.querySelectorAll("[data-close]").forEach((btn) => {
                 btn.addEventListener("click", () => closeModal(btn.dataset.close));
             });
@@ -2414,22 +2414,34 @@
 
             window.addEventListener("beforeinstallprompt", (e) => {
                 e.preventDefault();
+                const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+                if (isStandalone || localStorage.getItem("loqta_app_installed") === "1") {
+                    return; // إخفاء الزر نهائياً إذا كان التطبيق مثبتاً بالفعل
+                }
                 state.deferredInstallPrompt = e;
                 document.getElementById("installAppBtn")?.classList.remove("hidden");
                 document.getElementById("mobileInstallFab")?.classList.remove("hidden");
             });
 
+            window.addEventListener("appinstalled", () => {
+                state.deferredInstallPrompt = null;
+                localStorage.setItem("loqta_app_installed", "1");
+                document.getElementById("installAppBtn")?.classList.add("hidden");
+                document.getElementById("mobileInstallFab")?.classList.add("hidden");
+                showToast("🎉 تم تثبيت تطبيق لقطة Loqta على جهازك بنجاح!");
+            });
+
             async function triggerInstallPrompt() {
-                if (state.deferredInstallPrompt) {
-                    state.deferredInstallPrompt.prompt();
-                    const choice = await state.deferredInstallPrompt.userChoice;
-                    state.deferredInstallPrompt = null;
-                    if (choice?.outcome === "accepted") {
-                        showToast("🎉 جاري تثبيت تطبيق لقطة Loqta على هاتفك!");
-                    }
-                    return;
+                if (!state.deferredInstallPrompt) return;
+                state.deferredInstallPrompt.prompt();
+                const choice = await state.deferredInstallPrompt.userChoice;
+                state.deferredInstallPrompt = null;
+                document.getElementById("installAppBtn")?.classList.add("hidden");
+                document.getElementById("mobileInstallFab")?.classList.add("hidden");
+                if (choice?.outcome === "accepted") {
+                    localStorage.setItem("loqta_app_installed", "1");
+                    showToast("🎉 جاري تثبيت تطبيق لقطة Loqta على هاتفك!");
                 }
-                showToast("📲 لتثبيت لقطة كتطبيق: افتح قائمة المتصفح (⋮ أو مشاركة) واختر «إضافة إلى الشاشة الرئيسية»");
             }
 
             document.getElementById("installAppBtn")?.addEventListener("click", triggerInstallPrompt);
