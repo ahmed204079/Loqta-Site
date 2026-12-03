@@ -91,6 +91,28 @@
         .cat-chip { white-space: nowrap; border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 800; border: 1.5px solid var(--border); background: #fff; color: var(--text); cursor: pointer; transition: 0.15s; }
         .cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(29,78,216,0.22); }
 
+        /* مربعات الأقسام المتوسطة */
+        .cat-tiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 18px; margin-top: 12px; }
+        .cat-tile-card { background: #ffffff; border: 2px solid var(--border); border-radius: 24px; padding: 26px 18px; text-align: center; cursor: pointer; transition: 0.22s; box-shadow: 0 6px 18px rgba(15,23,42,0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 185px; }
+        .cat-tile-card:hover { transform: translateY(-5px); border-color: #2563eb; box-shadow: 0 14px 28px rgba(29,78,216,0.14); background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%); }
+        .cat-tile-icon { width: 88px; height: 88px; border-radius: 26px; background: linear-gradient(135deg, #eff6ff, #dbeafe); display: flex; align-items: center; justify-content: center; font-size: 46px; box-shadow: 0 6px 14px rgba(37,99,235,0.12), inset 0 0 0 1.5px #bfdbfe; }
+        .cat-tile-name { font-size: 17px; font-weight: 900; color: var(--text); margin: 0; }
+        .cat-tile-count { font-size: 12px; font-weight: 800; color: var(--primary); background: #eff6ff; padding: 4px 14px; border-radius: 999px; }
+
+        /* المساعد الذكي المتحرك (ولد / بنت أنيميشن) */
+        .ai-guide-widget { position: fixed; bottom: 20px; right: 20px; z-index: 55; display: flex; align-items: flex-end; gap: 10px; max-width: calc(100vw - 32px); pointer-events: none; }
+        .ai-guide-avatar-wrap { pointer-events: auto; position: relative; width: 80px; height: 86px; border-radius: 24px; background: linear-gradient(135deg, #78350f, #1e3a8a); border: 2px solid #fde047; box-shadow: 0 12px 26px rgba(30,58,138,0.32); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; animation: aiFloatBob 3.2s ease-in-out infinite; }
+        .ai-guide-switch { position: absolute; top: -8px; left: -8px; width: 26px; height: 26px; border-radius: 999px; border: 1.5px solid #fff; background: #f59e0b; color: #0f172a; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .ai-guide-bubble { pointer-events: auto; background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 18px 18px 4px 18px; padding: 11px 14px; max-width: 275px; box-shadow: 0 12px 28px rgba(15,23,42,0.16); position: relative; animation: aiBubblePop 0.35s ease-out; }
+        .ai-guide-bubble-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+        .ai-guide-name { font-size: 11px; font-weight: 900; color: #1d4ed8; }
+        .ai-guide-close { border: none; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 900; cursor: pointer; padding: 0 2px; }
+        .ai-guide-text { font-size: 12px; font-weight: 700; color: #1e293b; margin: 0; line-height: 1.5; }
+        @keyframes aiFloatBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes aiBubblePop { 0% { opacity: 0; transform: scale(0.9) translateY(6px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes aiWaveHand { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
+        .ai-wave-arm { transform-origin: 72px 58px; animation: aiWaveHand 1.8s ease-in-out infinite; }
+
         /* بطاقات المحلات */
         .stores-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
         .store-card { background: var(--card); border-radius: 22px; border: 1px solid var(--border); padding: 18px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; overflow: hidden; }
@@ -181,7 +203,7 @@
 
             <div class="search-wrap">
                 <span class="search-icon">🔍</span>
-                <input id="globalSearchInput" type="search" class="search-input" placeholder="ابحث عن محل، مطعم، أكلة، منتج، منيو، أو خدمة في قنا...">
+                <input id="globalSearchInput" type="search" class="search-input" placeholder="ابحث بذكاء عن محل، مطعم، أكلة، منتج، أو عرض في قنا...">
             </div>
 
             <div class="nav-actions">
@@ -189,10 +211,10 @@
                     <span class="cloud-dot"></span>
                     <span id="headerCloudStatusText">جاري فحص السحابة...</span>
                 </span>
-                <span id="customerBadge" class="tag green hidden"></span>
+                <span id="visitorBadge" class="tag green hidden"></span>
                 <button id="openAuthModalBtn" type="button" class="btn btn-primary btn-sm">👤 الحساب / تسجيل الدخول</button>
                 <button id="openCartBtn" type="button" class="btn btn-dark btn-sm">🛒 السلة (<span id="cartCountBadge">0</span>)</button>
-                <button id="installAppBtn" type="button" class="btn btn-gold btn-sm hidden">📲 تثبيت التطبيق</button>
+                <button id="installAppBtn" type="button" class="btn btn-gold btn-sm hidden" title="تثبيت موقع لقطة كتطبيق على الهاتف">📲 تثبيت التطبيق</button>
             </div>
         </div>
     </header>
@@ -202,7 +224,7 @@
         <div class="hero-grid">
             <div>
                 <span class="hero-badge">📍 دليلك الشامل في مدينة قنا ومراكزها</span>
-                <h2>اكتشف محلات قنا وعروضها وشاهد منيو المطاعم<br><span> واطلب دليفري بسهولة!</span></h2>
+                <h2>اكتشف محلات قنا ومنيو المطاعم<br><span>وعروضها واطلب دليفري بسهولة!</span></h2>
                 <p>تصفح منيو المطاعم والكافيهات بالصور، قارن الأسعار والخصومات وتقييمات النجوم قبل وبعد الشراء، وتواصل مباشرة مع المحلات.</p>
                 <div class="hero-btns">
                     <button id="heroOpenMerchantRegBtn" type="button" class="btn btn-gold">🏪 سجل محلك أو مطعمك الآن</button>
@@ -255,7 +277,7 @@
             <div class="section-head" style="margin-bottom:10px;">
                 <div>
                     <h3 class="section-title">⚡ مركز لقطة الذكي في قنا</h3>
-                    <small style="color:var(--muted);">اختيارات ذكية تتحدث تلقائياً حسب التقييمات والخصومات والنشاط</small>
+                    <small style="color:var(--muted);">يتحدث فعلياً من مبيعات المنتجات وتقييمات 4 و5 نجوم وعروض التجار</small>
                 </div>
                 <div class="smart-hub-tabs" style="margin-bottom:0;">
                     <button type="button" class="smart-tab-btn active" data-smart-tab="trending">🔥 الأكثر طلباً</button>
@@ -366,6 +388,9 @@
                     <h4 style="margin:0 0 8px; font-size:14px;">🎁 عروض وتخفيضات محلك الحصرية</h4>
                     <div class="form-group">
                         <input id="merchantQuickOfferTitle" type="text" class="form-control" style="margin-bottom:6px;" placeholder="* عنوان العرض (مثال: عرض الافتتاح)">
+                        <select id="merchantQuickOfferProdSelect" class="form-control" style="margin-bottom:6px;">
+                            <option value="">-- ربط العرض بمنتج محدد (اختياري) --</option>
+                        </select>
                         <input id="merchantQuickOfferDetails" type="text" class="form-control" placeholder="* تفاصيل العرض (مثال: خصم 20% على المشويات)">
                     </div>
                     <button id="merchantQuickAddOfferBtn" type="button" class="btn btn-gold btn-sm">+ إضافة عرض للمحل</button>
@@ -382,40 +407,49 @@
 
                 <div class="sub-box">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <h4 style="margin:0; font-size:14px;">🔔 إشعارات النجوم والطلبات</h4>
-                        <button id="markNotificationsReadBtn" type="button" class="btn btn-outline btn-sm">✓ تحديد كمقروء</button>
+                        <h4 style="margin:0; font-size:14px;">🔔 إشعارات التقييمات والطلبات</h4>
+                        <button id="markNotificationsReadBtn" type="button" class="btn btn-outline btn-sm">تحديد كمقروء</button>
                     </div>
-                    <div id="merchantNotificationsList" style="max-height:180px; overflow-y:auto; margin-bottom:12px;"></div>
+                    <div id="merchantNotificationsList" style="max-height:220px; overflow-y:auto;"></div>
 
-                    <h4 style="margin:0 0 8px; font-size:14px; padding-top:10px; border-top:1px dashed #cbd5e1;">🛵 ملخص مناديب المحل</h4>
-                    <div id="merchantDriversSummaryList" style="max-height:160px; overflow-y:auto;"></div>
+                    <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1;">
+                        <h4 style="margin:0 0 8px; font-size:14px;">🛵 مناديب الدليفري التابعون لمحلك</h4>
+                        <div id="merchantDriversSummaryList" style="max-height:160px; overflow-y:auto;"></div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- قسم الإعلانات المبوبة -->
-        <section class="section">
+        <!-- قسم الإعلانات المبوبة والعروض المدفوعة -->
+        <section class="section" id="classifiedAdsSection">
             <div class="section-head">
                 <div>
-                    <h3 class="section-title">📣 الإعلانات المبوبة والعروض المميزة في قنا</h3>
-                    <small style="color:var(--muted);">عروض حصرية من محلات ومطاعم قنا ومراكزها</small>
+                    <h3 class="section-title">📣 إعلانات وعروض لقطة المميزة في قنا</h3>
+                    <small style="color:var(--muted);">عروض حصرية من محلات ومطاعم قنا — أعلن عن عرضك الآن</small>
                 </div>
-                <button id="sectionPostAdBtn" type="button" class="btn btn-gold btn-sm">+ أضف إعلانك المبوب</button>
+                <button id="sectionPostAdBtn" type="button" class="btn btn-gold btn-sm">+ انشر إعلانك هنا</button>
             </div>
             <div id="classifiedAdsGrid" class="ads-grid"></div>
         </section>
 
-        <!-- قسم تصفح المحلات والمطاعم -->
-        <section class="section">
+        <!-- قسم تصفح الأقسام والمحلات والمطاعم -->
+        <section class="section" id="directoryBrowseSection">
             <div class="section-head">
-                <h3 class="section-title">🏪 تصفح المحلات والمطاعم والخدمات في قنا</h3>
-                <select id="deliveryFilterSelect" class="form-control" style="max-width:250px;">
-                    <option value="all">كل المحلات (توصيل واستلام)</option>
-                    <option value="yes">🛵 محلات توفر توصيل دليفري فقط</option>
-                </select>
+                <div>
+                    <h3 id="directorySectionHeading" class="section-title">🗂️ أقسام دليل لقطة في قنا</h3>
+                    <small id="directorySectionSub" style="color:var(--muted);">اختر القسم لعرض المحلات والمطاعم التابعة له أو استخدم البحث الذكي</small>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                    <button id="backToCategoriesBtn" type="button" class="btn btn-dark btn-sm hidden">⬅️ العودة لجميع الأقسام</button>
+                    <select id="deliveryFilterSelect" class="form-control hidden" style="max-width:250px;">
+                        <option value="all">كل المحلات (توصيل واستلام)</option>
+                        <option value="yes">🛵 محلات توفر توصيل دليفري فقط</option>
+                    </select>
+                </div>
             </div>
-            <div id="categoryFilterBar" class="cat-bar"></div>
-            <div id="storesGrid" class="stores-grid"></div>
+            <div id="categoryTilesGrid" class="cat-tiles-grid"></div>
+            <div id="categoryFilterBar" class="cat-bar hidden"></div>
+            <div id="storesGrid" class="stores-grid hidden"></div>
         </section>
     </main>
 
@@ -428,26 +462,56 @@
             </div>
 
             <div class="tabs-row">
-                <button type="button" class="btn btn-primary btn-sm auth-tab-btn" data-role="customer">🛍️ حساب زائر</button>
+                <button type="button" class="btn btn-primary btn-sm auth-tab-btn" data-role="visitor">🛍️ حساب زائر</button>
                 <button type="button" class="btn btn-outline btn-sm auth-tab-btn" data-role="merchant">🏪 مالك محل</button>
                 <button type="button" class="btn btn-outline btn-sm auth-tab-btn" data-role="admin">🛡️ مالك الموقع</button>
             </div>
 
-            <form id="customerLoginForm">
-                <div class="form-group">
-                    <label class="form-label">* اسم الزائر</label>
-                    <input id="custNameInput" type="text" class="form-control" required placeholder="مثال: محمود أحمد - قنا">
+            <div id="visitorAuthContainer">
+                <div class="tabs-row">
+                    <button id="switchVisitorNewBtn" type="button" class="btn btn-dark btn-sm">✨ زائر جديد (+25 نقطة)</button>
+                    <button id="switchVisitorLoginBtn" type="button" class="btn btn-outline btn-sm">🔑 تسجيل دخول زائر مسجل</button>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">* رقم الهاتف (واتساب)</label>
-                    <input id="custPhoneInput" type="tel" class="form-control" required placeholder="010xxxxxxxx">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">* العنوان بالتفصيل في قنا (للتوصيل)</label>
-                    <input id="custAddressInput" type="text" class="form-control" required placeholder="الحي / الشارع / علامة مميزة">
-                </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;">دخول وتفعيل حساب الزائر (+25 نقطة ولاء)</button>
-            </form>
+
+                <form id="visitorRegisterForm">
+                    <div class="form-group">
+                        <label class="form-label">* اسم الزائر</label>
+                        <input id="visRegNameInput" type="text" class="form-control" required placeholder="مثال: محمود أحمد - قنا">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">* رقم الهاتف (واتساب — يُربط به رصيد النقاط)</label>
+                        <input id="visRegPhoneInput" type="tel" class="form-control" required placeholder="010xxxxxxxx">
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">* كلمة المرور</label>
+                            <input id="visRegPassInput" type="password" class="form-control" required placeholder="اختر كلمة سر لحسابك">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">* تأكيد كلمة المرور</label>
+                            <input id="visRegPassConfirmInput" type="password" class="form-control" required placeholder="أعد كتابة كلمة السر">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">* العنوان بالتفصيل في قنا (للتوصيل)</label>
+                        <input id="visRegAddressInput" type="text" class="form-control" required placeholder="الحي / الشارع / علامة مميزة">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">إنشاء حساب زائر جديد (+25 نقطة ترحيبية لأول مرة)</button>
+                </form>
+
+                <form id="visitorLoginForm" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">* رقم الهاتف المسجل مسبقاً</label>
+                        <input id="visLoginPhoneInput" type="tel" class="form-control" required placeholder="010xxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">* كلمة المرور</label>
+                        <input id="visLoginPassInput" type="password" class="form-control" required placeholder="••••••">
+                    </div>
+                    <p style="font-size:12px; color:#64748b; margin:0 0 12px;">سيتم استرجاع اسمك وعنوانك ورصيد نقاطك المحفوظ تلقائياً دون تكرار نقاط التسجيل الأول.</p>
+                    <button type="submit" class="btn btn-success" style="width:100%;">تسجيل الدخول برقم الهاتف وكلمة المرور</button>
+                </form>
+            </div>
 
             <div id="merchantAuthContainer" class="hidden">
                 <div class="tabs-row">
@@ -519,6 +583,10 @@
                             <input id="regStorePassword" type="password" class="form-control" required placeholder="اختر كلمة مرور قوية">
                         </div>
                         <div class="form-group">
+                            <label class="form-label">* تأكيد كلمة مرور المحل</label>
+                            <input id="regStorePasswordConfirm" type="password" class="form-control" required placeholder="أعد كتابة كلمة المرور">
+                        </div>
+                        <div class="form-group">
                             <label class="form-label">🖼️ صورة واجهة / شعار المحل (تظهر بالخارج أعلى الاسم)</label>
                             <input id="regStoreCoverImage" type="file" accept="image/*" class="form-control">
                         </div>
@@ -539,6 +607,10 @@
                 <div class="form-group">
                     <label class="form-label">كلمة المرور الإدارية</label>
                     <input id="adminPassInput" type="password" class="form-control" required placeholder="••••••">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">تأكيد كلمة المرور الإدارية</label>
+                    <input id="adminPassConfirmInput" type="password" class="form-control" required placeholder="أعد كتابة كلمة المرور الإدارية">
                 </div>
                 <button type="submit" class="btn btn-dark" style="width:100%;">دخول لوحة الإدارة العليا</button>
             </form>
@@ -575,8 +647,8 @@
             </div>
 
             <div class="sub-box" style="background:#fffbeb; border-color:#fde68a;">
-                <h4 style="margin:0 0 4px; font-size:15px;">⭐ تقييمات النجوم من الزوار (قبل أو بعد الشراء)</h4>
-                <p style="font-size:12px; color:#92400e; margin:0 0 10px;">قيّم المحل أو أكلتك/منتجك المفضل بالنجوم وأرسل تعليقك ليصل إشعار فوري لصاحب المحل.</p>
+                <h4 style="margin:0 0 4px; font-size:15px;">⭐ تقييمات النجوم للزوار (قبل أو بعد الشراء)</h4>
+                <p style="font-size:12px; color:#92400e; margin:0 0 10px;">قيّم المحل أو أكلتك/منتجك المفضل بالنجوم (تقييم 4 و5 نجوم يرشح المنتج في ترشيحات لقطة) ويصل إشعار فوري لصاحب المحل.</p>
 
                 <form id="ratingSubmitForm">
                     <div class="form-grid">
@@ -954,15 +1026,30 @@
     </div>
 
     <div id="toastBox" class="toast hidden"></div>
-<button id="mobileInstallFab" type="button" class="install-app-fab hidden">
-         <img id="fabLogoImg" src="" alt="لقطة" style="width:22px; height:22px; border-radius:6px; object-fit:cover; background:#fff;">
-         <span>تثبيت تطبيق لقطة</span>
-     </button>
-    
+    <button id="mobileInstallFab" type="button" class="install-app-fab hidden" title="تثبيت موقع لقطة كتطبيق على الهاتف">
+        <img id="fabLogoImg" src="" alt="لقطة" style="width:22px; height:22px; border-radius:6px; object-fit:cover; background:#fff;">
+        <span>تثبيت تطبيق لقطة</span>
+    </button>
+
+    <!-- المساعد الذكي المتحرك (قناوي / بهية بالزي الصعيدي) -->
+    <aside id="aiGuideWidget" class="ai-guide-widget" aria-live="polite">
+        <div id="aiGuideBubble" class="ai-guide-bubble">
+            <div class="ai-guide-bubble-head">
+                <span id="aiGuideSpeakerName" class="ai-guide-name">👳‍♂️ قناوي — مساعد لقطة الذكي</span>
+                <button id="aiGuideHideBubbleBtn" type="button" class="ai-guide-close" title="تصغير الرسالة">✕</button>
+            </div>
+            <p id="aiGuideBubbleText" class="ai-guide-text">يا مرحب بيك في لقطة قنا! اختار أي قسم من المربعات أو اكتب في البحث الذكي وأنا أدلّك طوالي.</p>
+        </div>
+        <div id="aiGuideAvatarBtn" class="ai-guide-avatar-wrap" title="اضغط للتحدث مع مساعد لقطة الصعيدي">
+            <button id="aiGuideToggleGenderBtn" type="button" class="ai-guide-switch" title="تبديل المساعد (قناوي / بهية)">🧕</button>
+            <div id="aiGuideSvgContainer"></div>
+        </div>
+    </aside>
+
     <!-- منطق التطبيق وقاعدة البيانات السحابية والنسخ الاحتياطي -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+        import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -1101,13 +1188,14 @@
             ads: [...DEFAULT_ADS],
             adCodes: [...DEFAULT_CODES],
             drivers: [],
+            visitorsRegistry: [],
             visitorsCount: 1280,
-            selectedCategory: "all",
+            selectedCategory: null,
             deliveryFilter: "all",
             searchQuery: "",
             isAdmin: false,
             currentMerchantId: null,
-            customer: null,
+            visitor: null,
             activeDetailStoreId: null,
             draftProducts: [],
             draftOffers: [],
@@ -1120,32 +1208,12 @@
             selectedStars: 5,
             cart: [],
             activeSmartTab: "trending",
-            deferredInstallPrompt: null
+            deferredInstallPrompt: null,
+            assistantGender: "boy",
+            assistantBubbleDismissed: false
         };
-
-        function calcDiscountInfo(price, oldPrice) {
-            const p = Number(price) || 0;
-            const old = Number(oldPrice) || 0;
-            if (old > p && p > 0) {
-                const percent = Math.round(((old - p) / old) * 100);
-                const saved = old - p;
-                return { hasDiscount: true, percent, saved };
-            }
-            return { hasDiscount: false, percent: 0, saved: 0 };
-        }
-
-        function getStockBadgeHtml(stock, qtyAvailable) {
-            const hasQty = qtyAvailable !== undefined && qtyAvailable !== null && qtyAvailable !== "" && !Number.isNaN(Number(qtyAvailable));
-            const qtyNum = hasQty ? Number(qtyAvailable) : null;
-            if (stock === "out_of_stock" || qtyNum === 0) return `<span class="tag red">❌ نفدت الكمية</span>`;
-            if (stock === "low_stock" || (qtyNum !== null && qtyNum <= 5)) {
-                return `<span class="tag amber">⚠️ متبقي ${qtyNum !== null ? qtyNum + " قطعة" : "كمية محدودة"}</span>`;
-            }
-            return `<span class="tag green">✅ متاح${qtyNum !== null ? ` (${qtyNum})` : ""}</span>`;
-        }
-
-        const LOCAL_BACKUP_KEY = "loqta_qena_state_backup_v3";
-        const LOCAL_SESSION_KEY = "loqta_qena_session_v3";
+        const LOCAL_BACKUP_KEY = "loqta_qena_state_backup_v4";
+        const LOCAL_SESSION_KEY = "loqta_qena_session_v4";
 
         function saveLocalBackup() {
             try {
@@ -1155,6 +1223,7 @@
                     ads: state.ads,
                     adCodes: state.adCodes,
                     drivers: state.drivers,
+                    visitorsRegistry: state.visitorsRegistry,
                     visitorsCount: state.visitorsCount
                 };
                 localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(payload));
@@ -1163,7 +1232,7 @@
 
         function loadLocalBackup() {
             try {
-                const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+                const raw = localStorage.getItem(LOCAL_BACKUP_KEY) || localStorage.getItem("loqta_qena_state_backup_v3");
                 if (!raw) return false;
                 const data = JSON.parse(raw);
                 if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
@@ -1171,6 +1240,7 @@
                 if (Array.isArray(data.ads)) state.ads = data.ads;
                 if (Array.isArray(data.adCodes)) state.adCodes = data.adCodes;
                 if (Array.isArray(data.drivers)) state.drivers = data.drivers;
+                if (Array.isArray(data.visitorsRegistry)) state.visitorsRegistry = data.visitorsRegistry;
                 if (typeof data.visitorsCount === "number") state.visitorsCount = data.visitorsCount;
                 return true;
             } catch (e) {
@@ -1183,20 +1253,48 @@
                 localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
                     isAdmin: state.isAdmin,
                     currentMerchantId: state.currentMerchantId,
-                    customer: state.customer
+                    visitor: state.visitor,
+                    assistantGender: state.assistantGender
                 }));
             } catch (e) {}
         }
 
         function loadSession() {
             try {
-                const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+                const raw = localStorage.getItem(LOCAL_SESSION_KEY) || localStorage.getItem("loqta_qena_session_v3");
                 if (!raw) return;
                 const s = JSON.parse(raw);
                 state.isAdmin = Boolean(s.isAdmin);
                 state.currentMerchantId = s.currentMerchantId || null;
-                state.customer = s.customer || null;
+                state.visitor = s.visitor || s.customer || null;
+                if (s.assistantGender === "girl" || s.assistantGender === "boy") {
+                    state.assistantGender = s.assistantGender;
+                }
             } catch (e) {}
+        }
+
+        function calcDiscountInfo(price, oldPrice) {
+            const p = Number(price) || 0;
+            const old = Number(oldPrice) || 0;
+            if (old > p && p > 0) {
+                const saved = old - p;
+                const percent = Math.round((saved / old) * 100);
+                return { hasDiscount: true, saved, percent };
+            }
+            return { hasDiscount: false, saved: 0, percent: 0 };
+        }
+
+        function getStockBadgeHtml(stock, qtyAvailable) {
+            const qty = qtyAvailable !== null && qtyAvailable !== undefined && !Number.isNaN(Number(qtyAvailable))
+                ? Number(qtyAvailable)
+                : null;
+            if (stock === "out_of_stock" || qty === 0) {
+                return `<span class="tag red">❌ نفدت الكمية</span>`;
+            }
+            if (stock === "low_stock" || (qty !== null && qty > 0 && qty <= 5)) {
+                return `<span class="tag amber">⚠️ متبقي ${qty ?? "كمية محدودة"} قطعة</span>`;
+            }
+            return `<span class="tag green">✅ متاح ${qty !== null ? `(${qty})` : ""}</span>`;
         }
 
         function showToast(msg) {
@@ -1333,9 +1431,13 @@
                 const safeAppId = rawAppId.replace(/[^a-zA-Z0-9_-]/g, "_");
 
                 const app = initializeApp(firebaseConfig);
-                try {
-                    getAnalytics(app);
-                } catch (analyticsErr) {}
+                if (firebaseConfig === FALLBACK_FIREBASE_CONFIG && firebaseConfig.measurementId) {
+                    isSupported()
+                        .then((supported) => {
+                            if (supported) getAnalytics(app);
+                        })
+                        .catch(() => {});
+                }
                 const auth = getAuth(app);
                 db = getFirestore(app);
 
@@ -1355,6 +1457,7 @@
                     if (Array.isArray(data.ads)) state.ads = data.ads;
                     if (Array.isArray(data.adCodes)) state.adCodes = data.adCodes;
                     if (Array.isArray(data.drivers)) state.drivers = data.drivers;
+                    if (Array.isArray(data.visitorsRegistry)) state.visitorsRegistry = data.visitorsRegistry;
                     state.visitorsCount = (Number(data.visitorsCount) || 1280) + 1;
                     saveLocalBackup();
                 } else {
@@ -1373,6 +1476,7 @@
                     if (Array.isArray(data.ads)) state.ads = data.ads;
                     if (Array.isArray(data.adCodes)) state.adCodes = data.adCodes;
                     if (Array.isArray(data.drivers)) state.drivers = data.drivers;
+                    if (Array.isArray(data.visitorsRegistry)) state.visitorsRegistry = data.visitorsRegistry;
                     if (typeof data.visitorsCount === "number") state.visitorsCount = data.visitorsCount;
                     saveLocalBackup();
                     setCloudStatusUI("online", "متصل بالسحابة (loqta-qena)");
@@ -1400,10 +1504,140 @@
                     ads: state.ads,
                     adCodes: state.adCodes,
                     drivers: state.drivers,
+                    visitorsRegistry: state.visitorsRegistry,
                     visitorsCount: state.visitorsCount,
                     updatedAt: Date.now()
                 }, { merge: true });
             } catch (e) {}
+        }
+
+        function smartMatchText(haystack, query) {
+            const q = String(query || "").trim().toLowerCase();
+            if (!q) return true;
+            const text = String(haystack || "").toLowerCase();
+            if (text.includes(q)) return true;
+
+            const synonymMap = {
+                "اكل": ["مطعم", "مشويات", "طاجن", "فراخ", "دجاج", "كباب", "كفتة", "وجبة", "منيو"],
+                "مطعم": ["مشويات", "طاجن", "وجبة", "منيو", "كافيه"],
+                "موبايل": ["هاتف", "سامسونج", "شاومي", "سماعة", "شاشة", "إلكترونيات"],
+                "تليفون": ["هاتف", "موبايل", "سامسونج", "شاومي"],
+                "خصم": ["عرض", "تخفيض", "وفر", "عروض"],
+                "رخيص": ["خصم", "عرض", "وفر"],
+                "توصيل": ["دليفري", "delivery"],
+                "قهوة": ["بن", "كافيه", "لاتيه", "مشروب"]
+            };
+
+            const tokens = q.split(/\s+/).filter(Boolean);
+            return tokens.every((tok) => {
+                if (text.includes(tok)) return true;
+                const alts = synonymMap[tok] || [];
+                return alts.some((alt) => text.includes(alt));
+            });
+        }
+
+        function getAssistantAvatarSvg(gender) {
+            if (gender === "girl") {
+                // بهية بالزي الصعيدي الأصيل (طرحة صعيدي مزخرفة وجلابية صعيدي مطرزة)
+                return `
+                    <svg width="64" height="70" viewBox="0 0 100 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- طرحة صعيدي سوداء بحواف ذهبية -->
+                        <path d="M18 46C18 20 33 10 50 10C67 10 82 20 82 46L87 86C74 90 62 84 50 84C38 84 26 90 13 86L18 46Z" fill="#1e1b4b"/>
+                        <path d="M22 44C22 24 35 15 50 15C65 15 78 24 78 44" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3"/>
+                        <!-- الوجه -->
+                        <circle cx="50" cy="46" r="19" fill="#fde68a"/>
+                        <!-- عصبة جبين صعيدي ذهبية -->
+                        <path d="M32 36C40 32 60 32 68 36" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
+                        <circle cx="50" cy="34" r="2.5" fill="#ef4444"/>
+                        <!-- العيون والابتسامة -->
+                        <circle cx="43.5" cy="46" r="2.4" fill="#0f172a"/>
+                        <circle cx="56.5" cy="46" r="2.4" fill="#0f172a"/>
+                        <path d="M44 54C47 58 53 58 56 54" stroke="#be123c" stroke-width="2.4" stroke-linecap="round"/>
+                        <!-- جلابية صعيدي مطرزة -->
+                        <path d="M29 74C29 66 71 66 71 74L77 106H23L29 74Z" fill="#9f1239"/>
+                        <path d="M44 70L50 82L56 70" stroke="#fde047" stroke-width="2.2" fill="none"/>
+                        <line x1="50" y1="82" x2="50" y2="104" stroke="#fde047" stroke-width="2" stroke-dasharray="3 3"/>
+                        <!-- اليد ترحب -->
+                        <g class="ai-wave-arm">
+                            <path d="M69 74L86 55" stroke="#9f1239" stroke-width="7.5" stroke-linecap="round"/>
+                            <circle cx="87" cy="53" r="4.5" fill="#fde68a"/>
+                        </g>
+                    </svg>
+                `;
+            }
+            // قناوي بالزي الصعيدي الأصيل (عمة صعيدي وجلابية صعيدي وشال)
+            return `
+                <svg width="64" height="70" viewBox="0 0 100 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- العمة الصعيدي البيضاء الملفوفة -->
+                    <ellipse cx="50" cy="24" rx="25" ry="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <path d="M27 25C36 18 64 18 73 25" stroke="#cbd5e1" stroke-width="2"/>
+                    <path d="M29 20C39 13 61 13 71 20" stroke="#e2e8f0" stroke-width="2"/>
+                    <!-- الوجه والشنب الصعيدي -->
+                    <circle cx="50" cy="47" r="19" fill="#fde68a"/>
+                    <circle cx="43.5" cy="45" r="2.4" fill="#0f172a"/>
+                    <circle cx="56.5" cy="45" r="2.4" fill="#0f172a"/>
+                    <!-- شنب صعيدي أصيل -->
+                    <path d="M41 53C45 50.5 48 51.5 50 53C52 51.5 55 50.5 59 53" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M45 57C48 59.5 52 59.5 55 57" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+                    <!-- الجلابية الصعيدي والشال -->
+                    <path d="M28 74C28 66 72 66 72 74L78 106H22L28 74Z" fill="#1e3a8a"/>
+                    <!-- شال صعيدي بني/ذهبي على الكتف -->
+                    <path d="M34 68L45 105H36L28 72Z" fill="#d97706"/>
+                    <path d="M46 68L50 84L54 68" fill="#ffffff"/>
+                    <!-- اليد ترحب -->
+                    <g class="ai-wave-arm">
+                        <path d="M70 74L87 55" stroke="#1e3a8a" stroke-width="7.5" stroke-linecap="round"/>
+                        <circle cx="88" cy="53" r="4.5" fill="#fde68a"/>
+                    </g>
+                </svg>
+            `;
+        }
+
+        function updateAiAssistantContext(customMessage) {
+            const avatarContainer = document.getElementById("aiGuideSvgContainer");
+            const genderBtn = document.getElementById("aiGuideToggleGenderBtn");
+            const speakerName = document.getElementById("aiGuideSpeakerName");
+            const bubbleText = document.getElementById("aiGuideBubbleText");
+            const bubbleEl = document.getElementById("aiGuideBubble");
+            if (!avatarContainer || !bubbleText) return;
+
+            const isGirl = state.assistantGender === "girl";
+            avatarContainer.innerHTML = getAssistantAvatarSvg(state.assistantGender);
+            if (genderBtn) genderBtn.textContent = isGirl ? "👳‍♂️" : "🧕";
+            if (speakerName) {
+                speakerName.textContent = isGirl ? "🧕 بهية — مساعدة لقطة الصعيدية" : "👳‍♂️ قناوي — مساعد لقطة الصعيدي";
+            }
+
+            let msg = customMessage;
+            if (!msg) {
+                if (state.searchQuery.trim()) {
+                    msg = `🔍 بدوّرلك بذكاء على «${state.searchQuery.trim()}» في كل محلات وعروض قنا!`;
+                } else if (state.selectedCategory && state.selectedCategory !== "all") {
+                    const cat = state.categories.find((c) => c.id === state.selectedCategory);
+                    const count = state.stores.filter((s) => s.categoryId === state.selectedCategory).length;
+                    msg = cat
+                        ? `يا مرحب بيك في قسم ${cat.icon} ${cat.name} (${count} محل في قنا). اضغط «المزيد عن المتجر» عشان تشوف الأسعار والمنيو!`
+                        : "اتفضل تصفح المحلات الموجودة في القسم ده.";
+                } else if (state.selectedCategory === "all") {
+                    msg = "📋 قدامك دلوقتي كل محلات ومطاعم قنا. تقدر تفلتر بالدليفري أو ترجع لمربعات الأقسام.";
+                } else if (state.activeSmartTab === "trending") {
+                    msg = "🔥 هنا بتظهر المنتجات الأكثر مبيعاً فعلياً بين زوار لقطة في قنا!";
+                } else if (state.activeSmartTab === "picks") {
+                    msg = "⭐ دي ترشيحات لقطة للمنتجات اللي أخدت تقييم 4 و5 نجوم فعلياً من أهل قنا!";
+                } else if (state.activeSmartTab === "crazy") {
+                    msg = "💥 شوف أقوى العروض الحقيقية اللي نزلها تجار قنا على منتجاتهم!";
+                } else {
+                    msg = "يا مرحب بيك في لقطة قنا! اضغط على أي مربع قسم تحت عشان تشوف محلاته وعروضه.";
+                }
+            }
+
+            bubbleText.textContent = msg;
+            if (bubbleEl && !state.assistantBubbleDismissed) {
+                bubbleEl.classList.remove("hidden");
+                bubbleEl.style.animation = "none";
+                void bubbleEl.offsetWidth;
+                bubbleEl.style.animation = "aiBubblePop 0.35s ease-out";
+            }
         }
 
         function renderAll() {
@@ -1411,12 +1645,12 @@
             document.getElementById("storesCounter").textContent = state.stores.length.toLocaleString("ar-EG");
             document.getElementById("deliveryStoresCounter").textContent = state.stores.filter((s) => s.delivery === "yes").length.toLocaleString("ar-EG");
 
-            const custBadge = document.getElementById("customerBadge");
-            if (state.customer) {
-                custBadge.textContent = `👋 ${state.customer.name} • ⭐ ${state.customer.points || 0} نقطة ولاء`;
-                custBadge.classList.remove("hidden");
+            const visBadge = document.getElementById("visitorBadge");
+            if (state.visitor) {
+                visBadge.textContent = `👋 ${state.visitor.name} • ⭐ ${state.visitor.points || 0} نقطة ولاء`;
+                visBadge.classList.remove("hidden");
             } else {
-                custBadge.classList.add("hidden");
+                visBadge.classList.add("hidden");
             }
 
             const canAccessDriverApp = state.isAdmin || Boolean(state.currentMerchantId);
@@ -1446,11 +1680,11 @@
             }
 
             populateCategorySelects();
-            renderCategoryFilterBar();
+            renderDirectorySection();
             renderSmartDiscoverySection();
             renderClassifiedAds();
-            renderStoresGrid();
             renderCartBadge();
+            updateAiAssistantContext();
         }
 
         function renderSmartDiscoverySection() {
@@ -1458,104 +1692,131 @@
             if (!grid) return;
 
             const tab = state.activeSmartTab || "trending";
-            const q = state.searchQuery.trim().toLowerCase();
+            const q = state.searchQuery.trim();
+
+            // تجميع كافة المنتجات الفعلية من المحلات مع حساب مبيعاتها وتقييماتها وعروضها
+            const allProducts = [];
+            state.stores.forEach((st) => {
+                const storeRatings = Array.isArray(st.ratings) ? st.ratings : [];
+                const storeOffers = Array.isArray(st.offers) ? st.offers : [];
+                (st.products || []).forEach((p) => {
+                    const pRatings = storeRatings.filter((r) => r.targetType === "product" && r.itemName === p.name);
+                    const pRatingInfo = getAverageRating(pRatings);
+                    const highStarCount = pRatings.filter((r) => Number(r.stars) >= 4).length;
+                    const linkedOffers = storeOffers.filter((of) => of.productId === p.id || (of.title + " " + of.details).includes(p.name));
+                    allProducts.push({
+                        store: st,
+                        product: p,
+                        soldCount: Number(p.soldCount) || 0,
+                        ratingAvg: Number(pRatingInfo.avg) || 0,
+                        ratingCount: pRatingInfo.count,
+                        highStarCount,
+                        linkedOffers
+                    });
+                });
+            });
 
             if (tab === "trending") {
-                const rankedStores = [...state.stores]
-                    .filter((st) => !q || (st.name + " " + st.address + " " + (st.desc || "")).toLowerCase().includes(q))
-                    .sort((a, b) => {
-                        const rA = getAverageRating(a.ratings);
-                        const rB = getAverageRating(b.ratings);
-                        const scoreA = (Number(rA.avg) * 10) + (rA.count * 3) + ((a.products?.length || 0) * 1.5) + (a.delivery === "yes" ? 4 : 0);
-                        const scoreB = (Number(rB.avg) * 10) + (rB.count * 3) + ((b.products?.length || 0) * 1.5) + (b.delivery === "yes" ? 4 : 0);
-                        return scoreB - scoreA;
-                    })
+                const actualBestSellers = allProducts
+                    .filter((item) => item.soldCount > 0)
+                    .filter((item) => smartMatchText(item.product.name + " " + item.store.name + " " + (item.product.desc || ""), q))
+                    .sort((a, b) => b.soldCount - a.soldCount)
                     .slice(0, 4);
 
-                grid.innerHTML = rankedStores.length ? rankedStores.map((st, index) => {
-                    const rInfo = getAverageRating(st.ratings);
-                    const topProd = Array.isArray(st.products) && st.products[0] ? st.products[0] : null;
-                    return `
-                        <article class="smart-item-card">
-                            <div>
-                                <div class="tags-row">
-                                    <span class="tag amber">#${index + 1} الأكثر طلباً</span>
-                                    ${st.delivery === "yes" ? `<span class="tag green">🛵 دليفري</span>` : `<span class="tag">🏪 من الفرع</span>`}
-                                </div>
-                                <h4 style="margin:4px 0; font-size:15px; font-weight:900;">${st.name}</h4>
-                                <div style="font-size:11px; color:#64748b; margin-bottom:6px;">
-                                    📍 ${st.address} • ⭐ ${rInfo.count ? `${rInfo.avg} (${rInfo.count})` : "مميز"}
-                                </div>
-                                ${topProd ? `<div style="font-size:12px; color:#0f172a; font-weight:700;">الأبرز: ${topProd.name} — <span style="color:#16a34a;">${topProd.price} ج</span></div>` : ""}
+                grid.innerHTML = actualBestSellers.length ? actualBestSellers.map((item, idx) => `
+                    <article class="smart-item-card">
+                        <div>
+                            <div class="tags-row">
+                                <span class="tag amber">#${idx + 1} الأكثر مبيعاً</span>
+                                <span class="tag green">🛒 بيع ${item.soldCount} مرة</span>
                             </div>
-                            <button type="button" class="btn btn-primary btn-sm" onclick="window.__openStoreDetail('${st.id}')">المزيد عن المتجر</button>
-                        </article>
-                    `;
-                }).join("") : `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد محلات مطابقة حالياً.</div>`;
+                            <div style="display:flex; align-items:center; gap:10px; margin:6px 0;">
+                                ${item.product.image ? `<img src="${item.product.image}" alt="${item.product.name}" style="width:52px; height:52px; border-radius:10px; object-fit:cover; border:1px solid #cbd5e1; flex-shrink:0;">` : ""}
+                                <div>
+                                    <h4 style="margin:0; font-size:15px; font-weight:900;">${item.product.name}</h4>
+                                    <div style="font-size:11px; color:#64748b;">🏪 ${item.store.name}</div>
+                                    <strong style="color:#16a34a; font-size:14px;">${item.product.price} ج</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="window.__addToCart('${item.store.id}', '${item.product.id}')">+ أضف للسلة</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="window.__openStoreDetail('${item.store.id}')">المتجر</button>
+                        </div>
+                    </article>
+                `).join("") : `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد منتجات مباعة فعلياً بعد — بمجرد إتمام الزوار لطلبات الشراء ستظهر المنتجات الأكثر مبيعاً هنا تلقائياً.</div>`;
                 return;
             }
 
             if (tab === "picks") {
-                const pickedStores = [...state.stores]
-                    .filter((st) => !q || (st.name + " " + st.address + " " + (st.desc || "")).toLowerCase().includes(q))
-                    .sort((a, b) => {
-                        const bonusA = ((a.offers?.length || 0) * 5) + ((a.menuImages?.length || 0) * 4) + (Number(getAverageRating(a.ratings).avg) * 6);
-                        const bonusB = ((b.offers?.length || 0) * 5) + ((b.menuImages?.length || 0) * 4) + (Number(getAverageRating(b.ratings).avg) * 6);
-                        return bonusB - bonusA;
-                    })
+                const topRatedProducts = allProducts
+                    .filter((item) => item.ratingCount > 0 && item.ratingAvg >= 4 && item.highStarCount > 0)
+                    .filter((item) => smartMatchText(item.product.name + " " + item.store.name + " " + (item.product.desc || ""), q))
+                    .sort((a, b) => (b.ratingAvg * 10 + b.highStarCount * 2 + b.soldCount) - (a.ratingAvg * 10 + a.highStarCount * 2 + a.soldCount))
                     .slice(0, 4);
 
-                grid.innerHTML = pickedStores.length ? pickedStores.map((st) => {
-                    const cat = state.categories.find((c) => c.id === st.categoryId);
-                    return `
-                        <article class="smart-item-card">
-                            <div>
-                                <div class="tags-row">
-                                    <span class="tag purple">⭐ ترشيح لقطة</span>
-                                    <span class="tag">${cat ? cat.icon + " " + cat.name : "قنا"}</span>
-                                </div>
-                                <h4 style="margin:4px 0; font-size:15px; font-weight:900;">${st.name}</h4>
-                                <p style="font-size:12px; color:#475569; margin:4px 0 0;">${st.desc || st.address}</p>
+                grid.innerHTML = topRatedProducts.length ? topRatedProducts.map((item) => `
+                    <article class="smart-item-card">
+                        <div>
+                            <div class="tags-row">
+                                <span class="tag purple">⭐ ترشيح لقطة (${item.ratingAvg} / 5)</span>
+                                ${item.soldCount > 0 ? `<span class="tag green">مبيعات: ${item.soldCount}</span>` : `<span class="tag amber">${item.ratingCount} تقييم</span>`}
                             </div>
-                            <button type="button" class="btn btn-dark btn-sm" onclick="window.__openStoreDetail('${st.id}')">المزيد عن المتجر</button>
-                        </article>
-                    `;
-                }).join("") : `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد ترشيحات مطابقة حالياً.</div>`;
+                            <div style="display:flex; align-items:center; gap:10px; margin:6px 0;">
+                                ${item.product.image ? `<img src="${item.product.image}" alt="${item.product.name}" style="width:52px; height:52px; border-radius:10px; object-fit:cover; border:1px solid #cbd5e1; flex-shrink:0;">` : ""}
+                                <div>
+                                    <h4 style="margin:0; font-size:15px; font-weight:900;">${item.product.name}</h4>
+                                    <div style="font-size:11px; color:#64748b;">🏪 ${item.store.name}</div>
+                                    <strong style="color:#16a34a; font-size:14px;">${item.product.price} ج</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-dark btn-sm" style="flex:1;" onclick="window.__openStoreDetail('${item.store.id}')">معاينة المنتج والمتجر</button>
+                        </div>
+                    </article>
+                `).join("") : `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد منتجات حاصلة على تقييم 4 أو 5 نجوم بعد — قيّم أي منتج بـ 4 أو 5 نجوم ليظهر في ترشيحات لقطة.</div>`;
                 return;
             }
 
-            const crazyDeals = [];
+            // عروض مجنونة من تجار لقطة: العروض الفعلية المضافة من حسابات التجار على منتجاتهم
+            const merchantProductDeals = [];
             state.stores.forEach((st) => {
-                (st.offers || []).forEach((of) => {
-                    crazyDeals.push({
-                        kind: "offer",
-                        storeId: st.id,
-                        storeName: st.name,
+                const prods = Array.isArray(st.products) ? st.products : [];
+                const offers = Array.isArray(st.offers) ? st.offers : [];
+
+                offers.forEach((of) => {
+                    const targetProd = prods.find((p) => p.id === of.productId) || prods.find((p) => (of.title + " " + of.details).includes(p.name)) || null;
+                    merchantProductDeals.push({
+                        store: st,
+                        product: targetProd,
+                        badge: "🎁 عرض تاجر حصري",
                         title: of.title,
                         subtitle: of.details,
-                        badge: "🔥 عرض حصري",
-                        discountScore: 35
+                        priceText: targetProd ? `${targetProd.price} ج` : "",
+                        score: 50
                     });
                 });
-                (st.products || []).forEach((p) => {
+
+                prods.forEach((p) => {
                     const disc = calcDiscountInfo(p.price, p.oldPrice);
                     if (disc.hasDiscount) {
-                        crazyDeals.push({
-                            kind: "product",
-                            storeId: st.id,
-                            storeName: st.name,
+                        merchantProductDeals.push({
+                            store: st,
+                            product: p,
+                            badge: `💥 خصم ${disc.percent}%`,
                             title: p.name,
                             subtitle: `السعر الآن ${p.price} ج بدلاً من ${p.oldPrice} ج (وفر ${disc.saved} ج)`,
-                            badge: `💥 خصم ${disc.percent}%`,
-                            discountScore: disc.percent
+                            priceText: `${p.price} ج`,
+                            score: disc.percent
                         });
                     }
                 });
             });
 
-            crazyDeals.sort((a, b) => b.discountScore - a.discountScore);
-            const filteredDeals = crazyDeals
-                .filter((d) => !q || (d.title + " " + d.storeName + " " + d.subtitle).toLowerCase().includes(q))
+            const filteredDeals = merchantProductDeals
+                .filter((d) => smartMatchText(d.title + " " + d.store.name + " " + d.subtitle, q))
+                .sort((a, b) => b.score - a.score)
                 .slice(0, 4);
 
             grid.innerHTML = filteredDeals.length ? filteredDeals.map((deal) => `
@@ -1563,32 +1824,93 @@
                     <div>
                         <div class="tags-row">
                             <span class="tag red">${deal.badge}</span>
-                            <span class="tag amber">🏪 ${deal.storeName}</span>
+                            <span class="tag amber">🏪 ${deal.store.name}</span>
                         </div>
-                        <h4 style="margin:4px 0; font-size:15px; font-weight:900;">${deal.title}</h4>
-                        <p style="font-size:12px; color:#334155; font-weight:700; margin:4px 0 0;">${deal.subtitle}</p>
+                        <div style="display:flex; align-items:center; gap:10px; margin:6px 0;">
+                            ${deal.product?.image ? `<img src="${deal.product.image}" alt="${deal.title}" style="width:52px; height:52px; border-radius:10px; object-fit:cover; border:1px solid #fca5a5; flex-shrink:0;">` : ""}
+                            <div>
+                                <h4 style="margin:0; font-size:15px; font-weight:900;">${deal.title}</h4>
+                                <p style="font-size:12px; color:#334155; font-weight:700; margin:3px 0 0;">${deal.subtitle}</p>
+                            </div>
+                        </div>
                     </div>
-                    <button type="button" class="btn btn-gold btn-sm" onclick="window.__openStoreDetail('${deal.storeId}')">المزيد عن المتجر</button>
+                    <div style="display:flex; gap:6px;">
+                        ${deal.product ? `<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="window.__addToCart('${deal.store.id}', '${deal.product.id}')">+ اطلب العرض</button>` : ""}
+                        <button type="button" class="btn btn-gold btn-sm" style="flex:1;" onclick="window.__openStoreDetail('${deal.store.id}')">المزيد عن المتجر</button>
+                    </div>
                 </article>
-            `).join("") : `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد عروض مخفضة حالياً.</div>`;
+            `).join("") : `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد عروض منتجات مضافة من التجار حالياً.</div>`;
         }
 
-        function populateCategorySelects() {
-            const selects = ["regStoreCategory", "editStoreCategory", "adCategorySelect"];
-            selects.forEach((id) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const prev = el.value;
-                el.innerHTML = state.categories.map((c) => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join("");
-                if (prev && state.categories.some((c) => c.id === prev)) el.value = prev;
-            });
+        function renderDirectorySection() {
+            const tilesGrid = document.getElementById("categoryTilesGrid");
+            const filterBar = document.getElementById("categoryFilterBar");
+            const storesGrid = document.getElementById("storesGrid");
+            const backBtn = document.getElementById("backToCategoriesBtn");
+            const deliverySelect = document.getElementById("deliveryFilterSelect");
+            const headingEl = document.getElementById("directorySectionHeading");
+            const subEl = document.getElementById("directorySectionSub");
+
+            const hasSearch = state.searchQuery.trim().length > 0;
+            const isBrowsingStores = Boolean(state.selectedCategory) || hasSearch;
+
+            if (!isBrowsingStores) {
+                headingEl.textContent = "🗂️ أقسام دليل لقطة في قنا";
+                subEl.textContent = "اختر أي قسم من المربعات التالية لعرض المحلات والمطاعم التابعة له";
+                tilesGrid.classList.remove("hidden");
+                filterBar.classList.add("hidden");
+                storesGrid.classList.add("hidden");
+                backBtn.classList.add("hidden");
+                deliverySelect.classList.add("hidden");
+
+                tilesGrid.innerHTML = state.categories.map((cat) => {
+                    const count = state.stores.filter((s) => s.categoryId === cat.id).length;
+                    return `
+                        <div class="cat-tile-card" data-open-cat="${cat.id}">
+                            <div class="cat-tile-icon">${cat.icon}</div>
+                            <h4 class="cat-tile-name">${cat.name}</h4>
+                            <span class="cat-tile-count">${count} ${count === 1 ? "محل" : "محلات"}</span>
+                        </div>
+                    `;
+                }).join("") + `
+                    <div class="cat-tile-card" data-open-cat="all" style="border-style:dashed; border-color:#93c5fd;">
+                        <div class="cat-tile-icon">✨</div>
+                        <h4 class="cat-tile-name">عرض كل المحلات</h4>
+                        <span class="cat-tile-count">${state.stores.length} منشأة في قنا</span>
+                    </div>
+                `;
+
+                tilesGrid.querySelectorAll("[data-open-cat]").forEach((tile) => {
+                    tile.addEventListener("click", () => {
+                        state.selectedCategory = tile.dataset.openCat;
+                        renderDirectorySection();
+                        updateAiAssistantContext();
+                    });
+                });
+                return;
+            }
+
+            const activeCat = state.categories.find((c) => c.id === state.selectedCategory);
+            headingEl.textContent = hasSearch
+                ? `🔍 نتائج البحث الذكي في قنا`
+                : (activeCat ? `${activeCat.icon} محلات قسم: ${activeCat.name}` : "✨ جميع المحلات والمطاعم في قنا");
+            subEl.textContent = "تصفح المحلات، الأسعار، العروض، وتواصل بالاتصال أو واتساب مباشرة";
+
+            tilesGrid.classList.add("hidden");
+            filterBar.classList.remove("hidden");
+            storesGrid.classList.remove("hidden");
+            backBtn.classList.remove("hidden");
+            deliverySelect.classList.remove("hidden");
+
+            renderCategoryFilterBar();
+            renderStoresGrid();
         }
 
         function renderCategoryFilterBar() {
             const bar = document.getElementById("categoryFilterBar");
             const chips = [{ id: "all", name: "الكل", icon: "✨" }, ...state.categories];
             bar.innerHTML = chips.map((c) => `
-                <button type="button" class="cat-chip ${state.selectedCategory === c.id ? "active" : ""}" data-cat="${c.id}">
+                <button type="button" class="cat-chip ${(state.selectedCategory || "all") === c.id ? "active" : ""}" data-cat="${c.id}">
                     ${c.icon} ${c.name}
                 </button>
             `).join("");
@@ -1596,18 +1918,18 @@
             bar.querySelectorAll(".cat-chip").forEach((btn) => {
                 btn.addEventListener("click", () => {
                     state.selectedCategory = btn.dataset.cat;
-                    renderCategoryFilterBar();
-                    renderStoresGrid();
+                    renderDirectorySection();
+                    updateAiAssistantContext();
                 });
             });
         }
 
         function renderClassifiedAds() {
             const grid = document.getElementById("classifiedAdsGrid");
-            const q = state.searchQuery.trim().toLowerCase();
+            const q = state.searchQuery.trim();
             const filtered = state.ads.filter((ad) => {
                 if (!q) return true;
-                return (ad.title + " " + ad.storeName + " " + ad.desc + " " + (ad.address || "")).toLowerCase().includes(q);
+                return smartMatchText(ad.title + " " + ad.storeName + " " + ad.desc + " " + (ad.address || ""), q);
             });
 
             if (!filtered.length) {
@@ -1643,21 +1965,33 @@
             }).join("");
         }
 
+        function populateCategorySelects() {
+            const selects = ["regStoreCategory", "editStoreCategory", "adCategorySelect"];
+            selects.forEach((id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = state.categories.map((c) => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join("");
+                if (prev && state.categories.some((c) => c.id === prev)) el.value = prev;
+            });
+        }
+
         function renderStoresGrid() {
             const grid = document.getElementById("storesGrid");
-            const q = state.searchQuery.trim().toLowerCase();
+            const q = state.searchQuery.trim();
+            const activeCat = state.selectedCategory || "all";
 
             const filtered = state.stores.filter((st) => {
-                if (state.selectedCategory !== "all" && st.categoryId !== state.selectedCategory) return false;
+                if (activeCat !== "all" && st.categoryId !== activeCat) return false;
                 if (state.deliveryFilter === "yes" && st.delivery !== "yes") return false;
                 if (!q) return true;
-                const prodText = (st.products || []).map((p) => p.name + " " + (p.desc || "")).join(" ");
+                const prodText = (st.products || []).map((p) => p.name + " " + (p.desc || "") + " " + (p.brand || "")).join(" ");
                 const offerText = (st.offers || []).map((o) => o.title + " " + o.details).join(" ");
-                return (st.name + " " + st.address + " " + (st.phone || "") + " " + (st.desc || "") + " " + prodText + " " + offerText).toLowerCase().includes(q);
+                return smartMatchText(st.name + " " + st.address + " " + (st.phone || "") + " " + (st.desc || "") + " " + prodText + " " + offerText, q);
             });
 
             if (!filtered.length) {
-                grid.innerHTML = `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد محلات مطابقة لبحثك حالياً في قنا.</div>`;
+                grid.innerHTML = `<div class="sub-box" style="grid-column:1/-1; text-align:center;">لا توجد محلات مطابقة لبحثك حالياً في هذا القسم.</div>`;
                 return;
             }
 
@@ -1748,6 +2082,11 @@
 
             const prodsList = document.getElementById("merchantQuickProductsList");
             const prods = Array.isArray(store.products) ? store.products : [];
+            const offerProdSelect = document.getElementById("merchantQuickOfferProdSelect");
+            if (offerProdSelect) {
+                offerProdSelect.innerHTML = `<option value="">-- ربط العرض بمنتج محدد (اختياري) --</option>` +
+                    prods.map((p) => `<option value="${p.id}">🛍️ ${p.name} (${p.price} ج)</option>`).join("");
+            }
             prodsList.innerHTML = prods.length ? prods.map((p, idx) => {
                 const disc = calcDiscountInfo(p.price, p.oldPrice);
                 return `
@@ -2120,11 +2459,11 @@
                                 ${p.desc ? `<div style="font-size:12px; color:#64748b; margin-top:4px;">${p.desc}</div>` : ""}
                             </div>
                         </div>
-                        <div style="display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; gap:6px;">
-                            <button type="button" class="btn btn-primary btn-sm" ${isOut ? "disabled style='opacity:0.5; cursor:not-allowed;'" : ""} onclick="window.__addToCart('${store.id}', '${p.id}')">
+                        <div style="display:flex; flex-direction:row; align-items:center; flex-wrap:nowrap; gap:6px; width:100%; margin-top:8px;">
+                            <button type="button" class="btn btn-primary btn-sm" style="flex:1; white-space:nowrap;" ${isOut ? "disabled style='opacity:0.5; cursor:not-allowed; flex:1; white-space:nowrap;'" : ""} onclick="window.__addToCart('${store.id}', '${p.id}')">
                                 ${isOut ? "غير متوفر" : "+ أضف للسلة"}
                             </button>
-                            ${prodWaPhone ? `<a href="https://wa.me/${prodWaPhone}?text=${waText}" target="_blank" rel="noopener" class="btn btn-success btn-sm">💬 طلب واتساب</a>` : ""}
+                            ${prodWaPhone ? `<a href="https://wa.me/${prodWaPhone}?text=${waText}" target="_blank" rel="noopener" class="btn btn-success btn-sm" style="flex:1; white-space:nowrap;">💬 طلب واتساب</a>` : ""}
                         </div>
                     </div>
                 `;
@@ -2134,8 +2473,8 @@
             targetSelect.innerHTML = `<option value="store::">🏪 تقييم المحل / المطعم بالكامل</option>` +
                 prods.map((p) => `<option value="product::${p.name}">🍽️ تقييم صنف: ${p.name}</option>`).join("");
 
-            if (state.customer) {
-                document.getElementById("raterNameInput").value = state.customer.name;
+            if (state.visitor) {
+                document.getElementById("raterNameInput").value = state.visitor.name;
             }
 
             renderStoreRatingsHistory(store);
@@ -2384,10 +2723,10 @@
             document.getElementById("cartTotalAmount").textContent = `${total} ج`;
             document.getElementById("cartLoyaltyEarnedNote").textContent = `🎁 ستحصل على +${earnedPoints} نقطة ولاء عند إتمام هذا الطلب!`;
 
-            if (state.customer) {
-                document.getElementById("orderCustName").value = state.customer.name || "";
-                document.getElementById("orderCustPhone").value = state.customer.phone || "";
-                document.getElementById("orderCustAddress").value = state.customer.address || "";
+            if (state.visitor) {
+                document.getElementById("orderCustName").value = state.visitor.name || "";
+                document.getElementById("orderCustPhone").value = state.visitor.phone || "";
+                document.getElementById("orderCustAddress").value = state.visitor.address || "";
             }
         }
 
@@ -2397,7 +2736,7 @@
             renderCartModal();
         };
 
-      function bindEvents() {
+        function bindEvents() {
             document.querySelectorAll("[data-close]").forEach((btn) => {
                 btn.addEventListener("click", () => closeModal(btn.dataset.close));
             });
@@ -2409,14 +2748,49 @@
                         b.classList.toggle("active", b.dataset.smartTab === state.activeSmartTab);
                     });
                     renderSmartDiscoverySection();
+                    updateAiAssistantContext();
                 });
+            });
+
+            document.getElementById("backToCategoriesBtn")?.addEventListener("click", () => {
+                state.selectedCategory = null;
+                state.searchQuery = "";
+                const searchInput = document.getElementById("globalSearchInput");
+                if (searchInput) searchInput.value = "";
+                renderDirectorySection();
+                updateAiAssistantContext();
+            });
+
+            document.getElementById("aiGuideToggleGenderBtn")?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                state.assistantGender = state.assistantGender === "boy" ? "girl" : "boy";
+                state.assistantBubbleDismissed = false;
+                saveSession();
+                updateAiAssistantContext(
+                    state.assistantGender === "girl"
+                        ? "يا مرحب بيك! أنا بهية من قنا، اسألني أو اختار أي قسم وهكون معاك طوالي!"
+                        : "يا أهلاً وسهلاً! أنا قناوي ابن بلدك، جاهز أدلّك على أحسن المحلات والعروض في قنا!"
+                );
+            });
+
+            document.getElementById("aiGuideAvatarBtn")?.addEventListener("click", () => {
+                state.assistantBubbleDismissed = false;
+                document.getElementById("aiGuideBubble")?.classList.remove("hidden");
+                updateAiAssistantContext();
+            });
+
+            document.getElementById("aiGuideHideBubbleBtn")?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                state.assistantBubbleDismissed = true;
+                document.getElementById("aiGuideBubble")?.classList.add("hidden");
             });
 
             window.addEventListener("beforeinstallprompt", (e) => {
                 e.preventDefault();
+                // لا تُظهر زر التثبيت إذا كان التطبيق يعمل بالفعل في وضع التطبيق المستقل (مثبّت)
                 const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
                 if (isStandalone || localStorage.getItem("loqta_app_installed") === "1") {
-                    return; // إخفاء الزر نهائياً إذا كان التطبيق مثبتاً بالفعل
+                    return;
                 }
                 state.deferredInstallPrompt = e;
                 document.getElementById("installAppBtn")?.classList.remove("hidden");
@@ -2475,9 +2849,10 @@
 
             document.getElementById("globalSearchInput").addEventListener("input", (e) => {
                 state.searchQuery = e.target.value;
+                renderDirectorySection();
                 renderSmartDiscoverySection();
                 renderClassifiedAds();
-                renderStoresGrid();
+                updateAiAssistantContext();
             });
             document.getElementById("deliveryFilterSelect").addEventListener("change", (e) => {
                 state.deliveryFilter = e.target.value;
@@ -2495,48 +2870,105 @@
                     btn.classList.add("btn-primary");
 
                     const role = btn.dataset.role;
-                    document.getElementById("customerLoginForm").classList.toggle("hidden", role !== "customer");
+                    document.getElementById("visitorAuthContainer").classList.toggle("hidden", role !== "visitor");
                     document.getElementById("merchantAuthContainer").classList.toggle("hidden", role !== "merchant");
                     document.getElementById("adminLoginForm").classList.toggle("hidden", role !== "admin");
                 });
             });
 
+            const switchVisitorNewBtn = document.getElementById("switchVisitorNewBtn");
+            const switchVisitorLoginBtn = document.getElementById("switchVisitorLoginBtn");
+            switchVisitorNewBtn?.addEventListener("click", () => {
+                switchVisitorNewBtn.className = "btn btn-dark btn-sm";
+                switchVisitorLoginBtn.className = "btn btn-outline btn-sm";
+                document.getElementById("visitorRegisterForm").classList.remove("hidden");
+                document.getElementById("visitorLoginForm").classList.add("hidden");
+            });
+            switchVisitorLoginBtn?.addEventListener("click", () => {
+                switchVisitorLoginBtn.className = "btn btn-dark btn-sm";
+                switchVisitorNewBtn.className = "btn btn-outline btn-sm";
+                document.getElementById("visitorLoginForm").classList.remove("hidden");
+                document.getElementById("visitorRegisterForm").classList.add("hidden");
+            });
+
             const switchLoginBtn = document.getElementById("switchMerchantLoginBtn");
             const switchRegBtn = document.getElementById("switchMerchantRegBtn");
-            switchLoginBtn.addEventListener("click", () => {
+            switchLoginBtn?.addEventListener("click", () => {
                 switchLoginBtn.className = "btn btn-dark btn-sm";
                 switchRegBtn.className = "btn btn-outline btn-sm";
                 document.getElementById("merchantLoginForm").classList.remove("hidden");
                 document.getElementById("merchantRegisterForm").classList.add("hidden");
             });
-            switchRegBtn.addEventListener("click", () => {
+            switchRegBtn?.addEventListener("click", () => {
                 switchRegBtn.className = "btn btn-dark btn-sm";
                 switchLoginBtn.className = "btn btn-outline btn-sm";
                 document.getElementById("merchantRegisterForm").classList.remove("hidden");
                 document.getElementById("merchantLoginForm").classList.add("hidden");
             });
 
-            document.getElementById("heroOpenMerchantRegBtn").addEventListener("click", () => {
-                openModal("authModal");
-                document.querySelector('.auth-tab-btn[data-role="merchant"]').click();
-                switchRegBtn.click();
-            });
-
-            document.getElementById("customerLoginForm").addEventListener("submit", (e) => {
+            document.getElementById("visitorRegisterForm").addEventListener("submit", async (e) => {
                 e.preventDefault();
-                const name = document.getElementById("custNameInput").value.trim();
-                const phone = document.getElementById("custPhoneInput").value.trim();
-                const address = document.getElementById("custAddressInput").value.trim();
-                if (!name || !phone || !address) {
-                    showToast("يرجى إدخال الاسم ورقم الهاتف والعنوان بالكامل");
+                const name = document.getElementById("visRegNameInput").value.trim();
+                const phone = document.getElementById("visRegPhoneInput").value.trim().replace(/\s+/g, "");
+                const password = document.getElementById("visRegPassInput").value;
+                const passwordConfirm = document.getElementById("visRegPassConfirmInput").value;
+                const address = document.getElementById("visRegAddressInput").value.trim();
+                if (!name || !phone || !password || !address) {
+                    showToast("يرجى إدخال اسم الزائر ورقم الهاتف وكلمة المرور والعنوان بالكامل");
                     return;
                 }
-                const prevPoints = state.customer?.phone === phone ? (state.customer.points || 25) : 25;
-                state.customer = { name, phone, address, points: prevPoints };
+                if (password !== passwordConfirm) {
+                    showToast("⚠️ كلمتا المرور غير متطابقتين — يرجى التأكد وإعادة المحاولة");
+                    return;
+                }
+
+                state.visitorsRegistry = Array.isArray(state.visitorsRegistry) ? state.visitorsRegistry : [];
+                const existing = state.visitorsRegistry.find((v) => v.phone === phone);
+                if (existing) {
+                    showToast(`⚠️ رقم الهاتف مسجل مسبقاً باسم «${existing.name}» — استخدم تبويب «تسجيل دخول زائر مسجل» برقم الهاتف وكلمة المرور.`);
+                    return;
+                }
+
+                const newVisitor = {
+                    name,
+                    phone,
+                    password,
+                    address,
+                    points: 25,
+                    welcomeBonusGranted: true,
+                    createdAt: Date.now()
+                };
+                state.visitorsRegistry.push(newVisitor);
+                state.visitor = { ...newVisitor };
+                saveSession();
+                await syncToCloud();
+                closeModal("authModal");
+                renderAll();
+                showToast(`مرحباً بك يا ${name}! تم إنشاء حسابك كزائر جديد ومنحك 25 نقطة ولاء ترحيبية.`);
+            });
+
+            document.getElementById("visitorLoginForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const phone = document.getElementById("visLoginPhoneInput").value.trim().replace(/\s+/g, "");
+                const pass = document.getElementById("visLoginPassInput").value;
+                if (!phone || !pass) {
+                    showToast("يرجى إدخال رقم الهاتف وكلمة المرور");
+                    return;
+                }
+                const found = (state.visitorsRegistry || []).find((v) => v.phone === phone);
+                if (!found) {
+                    showToast("⚠️ رقم الهاتف غير مسجل كزائر بعد — اختر «زائر جديد» للتسجيل والحصول على 25 نقطة.");
+                    return;
+                }
+                if (found.password && found.password !== pass) {
+                    showToast("⚠️ كلمة المرور غير صحيحة — يرجى التأكد والمحاولة مرة أخرى.");
+                    return;
+                }
+                state.visitor = { ...found };
                 saveSession();
                 closeModal("authModal");
                 renderAll();
-                showToast(`مرحباً بك يا ${name}! تم تفعيل حسابك ورصيدك ${prevPoints} نقطة ولاء`);
+                showToast(`أهلاً بعودتك يا ${found.name}! رصيدك المحفوظ: ${found.points || 0} نقطة ولاء.`);
             });
 
             document.getElementById("regStoreCoverImage").addEventListener("change", async (e) => {
@@ -2548,6 +2980,12 @@
             document.getElementById("merchantRegisterForm").addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const phone = document.getElementById("regStorePhone").value.trim();
+                const password = document.getElementById("regStorePassword").value;
+                const passwordConfirm = document.getElementById("regStorePasswordConfirm").value;
+                if (password !== passwordConfirm) {
+                    showToast("⚠️ كلمتا مرور حساب المحل غير متطابقتين — يرجى التأكد وإعادة المحاولة");
+                    return;
+                }
                 if (state.stores.some((s) => s.phone === phone)) {
                     showToast("رقم الهاتف مسجل لمحل آخر بالفعل — جرب تسجيل الدخول");
                     return;
@@ -2564,7 +3002,7 @@
                     createdAt: new Date().toISOString().split("T")[0],
                     delivery: document.getElementById("regStoreDelivery").value,
                     deliveryNote: document.getElementById("regStoreDeliveryNote").value.trim(),
-                    password: document.getElementById("regStorePassword").value,
+                    password,
                     desc: document.getElementById("regStoreDesc").value.trim(),
                     active: true,
                     offers: [],
@@ -2606,6 +3044,11 @@
                 const identifier = document.getElementById("adminEmailInput").value.trim().toLowerCase();
                 const normalizedPhone = identifier.replace(/\s+/g, "").replace(/^\+2/, "");
                 const pass = document.getElementById("adminPassInput").value;
+                const passConfirm = document.getElementById("adminPassConfirmInput").value;
+                if (pass !== passConfirm) {
+                    showToast("⚠️ كلمتا المرور الإدارية غير متطابقتين");
+                    return;
+                }
                 const isValidAdminId = identifier === ADMIN_EMAIL.toLowerCase() || normalizedPhone === ADMIN_PHONE;
                 if (isValidAdminId && pass === ADMIN_PASS) {
                     state.isAdmin = true;
@@ -2701,17 +3144,21 @@
                 if (!store) return;
                 const title = document.getElementById("merchantQuickOfferTitle").value.trim();
                 const details = document.getElementById("merchantQuickOfferDetails").value.trim();
+                const productId = document.getElementById("merchantQuickOfferProdSelect")?.value || "";
                 if (!title || !details) {
                     showToast("يرجى إدخال عنوان العرض وتفاصيله");
                     return;
                 }
                 store.offers = Array.isArray(store.offers) ? store.offers : [];
-                store.offers.unshift({ id: "off-" + Date.now(), title, details });
+                store.offers.unshift({ id: "off-" + Date.now(), title, details, productId });
                 document.getElementById("merchantQuickOfferTitle").value = "";
                 document.getElementById("merchantQuickOfferDetails").value = "";
+                if (document.getElementById("merchantQuickOfferProdSelect")) {
+                    document.getElementById("merchantQuickOfferProdSelect").value = "";
+                }
                 await syncToCloud();
                 renderAll();
-                showToast("تم نشر العرض الحصري على صفحة محلك");
+                showToast("تم نشر العرض الحصري وربطه بقسم «عروض مجنونة من تجار لقطة»");
             });
 
             document.getElementById("merchantQuickAddMenuBtn").addEventListener("click", async () => {
@@ -2886,7 +3333,7 @@
                 const store = state.stores.find((s) => s.id === state.activeDetailStoreId);
                 if (!store) return;
 
-                const rater = document.getElementById("raterNameInput").value.trim() || state.customer?.name || "زائر لقطة";
+                const rater = document.getElementById("raterNameInput").value.trim() || state.visitor?.name || "زائر لقطة";
                 const [targetType, itemName] = document.getElementById("ratingTargetSelect").value.split("::");
                 const stage = document.getElementById("ratingStageSelect").value;
                 const comment = document.getElementById("ratingCommentInput").value.trim();
@@ -3089,7 +3536,7 @@
             document.getElementById("checkoutWhatsAppBtn").addEventListener("click", async () => {
                 if (!state.cart.length) return;
                 const custName = document.getElementById("orderCustName").value.trim();
-                const custPhone = document.getElementById("orderCustPhone").value.trim();
+                const custPhone = document.getElementById("orderCustPhone").value.trim().replace(/\s+/g, "");
                 const custAddress = document.getElementById("orderCustAddress").value.trim();
                 const paymentMethod = document.getElementById("orderPaymentMethod").value;
 
@@ -3101,11 +3548,24 @@
                 const total = state.cart.reduce((s, i) => s + i.qty * i.price, 0);
                 const earnedPoints = Math.max(1, Math.floor(total / 10));
 
-                if (!state.customer) {
-                    state.customer = { name: custName, phone: custPhone, address: custAddress, points: 25 + earnedPoints };
+                state.visitorsRegistry = Array.isArray(state.visitorsRegistry) ? state.visitorsRegistry : [];
+                let regVis = state.visitorsRegistry.find((v) => v.phone === custPhone);
+                if (!regVis) {
+                    regVis = {
+                        name: custName,
+                        phone: custPhone,
+                        address: custAddress,
+                        points: 25 + earnedPoints,
+                        welcomeBonusGranted: true,
+                        createdAt: Date.now()
+                    };
+                    state.visitorsRegistry.push(regVis);
                 } else {
-                    state.customer.points = (Number(state.customer.points) || 0) + earnedPoints;
+                    regVis.name = custName;
+                    regVis.address = custAddress;
+                    regVis.points = (Number(regVis.points) || 0) + earnedPoints;
                 }
+                state.visitor = { ...regVis };
                 saveSession();
 
                 const firstItem = state.cart[0];
@@ -3115,12 +3575,21 @@
                     `طلب جديد من منصة لقطة Loqta قنا:\n${lines}\n\nالإجمالي: ${total} ج\nطريقة الدفع: ${paymentMethod}\nالاسم: ${custName}\nالهاتف: ${custPhone}\nالعنوان: ${custAddress}`
                 );
 
+                // تسجيل المبيعات الفعلية لكل منتج وخصم الكمية إن وُجدت
                 state.cart.forEach((item) => {
                     const st = state.stores.find((s) => s.id === item.storeId);
                     if (st) {
+                        const prodObj = (st.products || []).find((p) => p.id === item.prodId);
+                        if (prodObj) {
+                            prodObj.soldCount = (Number(prodObj.soldCount) || 0) + item.qty;
+                            if (prodObj.qtyAvailable !== null && prodObj.qtyAvailable !== undefined && !Number.isNaN(Number(prodObj.qtyAvailable))) {
+                                prodObj.qtyAvailable = Math.max(0, Number(prodObj.qtyAvailable) - item.qty);
+                                if (prodObj.qtyAvailable === 0) prodObj.stock = "out_of_stock";
+                            }
+                        }
                         st.notifications = Array.isArray(st.notifications) ? st.notifications : [];
                         st.notifications.unshift({
-                            title: `🛒 طلب جديد من ${custName}`,
+                            title: `🛒 طلب جديد من الزائر ${custName}`,
                             body: `${item.name} (${item.qty} قطعة) — الإجمالي ${item.qty * item.price} ج • ${paymentMethod}`,
                             read: false,
                             time: "الآن"
@@ -3236,6 +3705,18 @@
             const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
             const manifestLink = document.getElementById("pwaManifestLink");
             if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+            // تسجيل Service Worker مدمج لتفعيل التثبيت الفوري بضغطة واحدة على أندرويد وكروم
+            if ("serviceWorker" in navigator) {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                    self.addEventListener('fetch', (e) => {});
+                `;
+                const swBlob = new Blob([swCode], { type: "application/javascript" });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            }
         }
 
         function bootApp() {
